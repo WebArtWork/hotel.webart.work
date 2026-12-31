@@ -1,12 +1,12 @@
 # Hotel Business Simulator
 
-Run your own small hotel: furnish the rooms, hire a team, sell nights and keep the guests happy. The hotel never closes, and it goes on while the game is closed: when you open it again, all the time that passed is calculated.
+Run your own small hotel: furnish the rooms, hire a team, sell nights and keep the guests happy. The hotel never closes, and it goes on while the simulator is closed: when you open it again, all the time that passed is calculated.
 
-Website: [hotel.webart.work](https://hotel.webart.work). Single player, for Windows and Android. Built with Unity 6000.7 on the [IT Kamianets 3D Engine](https://3d.itkamianets.com), from the [business simulator starter](https://github.com/IT-Kamianets/3d-constructor-business).
+Website: [hotel.webart.work](https://hotel.webart.work). For one person, on Windows and Android. Built with Unity 6000.7 on the [IT Kamianets 3D Engine](https://3d.itkamianets.com), from the [business simulator starter](https://github.com/IT-Kamianets/3d-constructor-business).
 
 The first simulator of this family: [Coffee Shop Business Simulator](https://github.com/WebArtWork/coffee-shop.webart.work).
 
-## How it plays
+## How it works
 
 1. Furnish the first rooms: `Tablet`, `Rooms`. The building has ten on two floors: standard, comfort and family.
 2. Choose a plan of [Hotel Upwork](https://hotelup.work). `Start` is free and has the calendar and requests from your website. `Pro` adds booking platforms, cleaning, messages and payments, `Enterprise` prices that follow the demand.
@@ -22,17 +22,17 @@ A day in the hotel goes from 7:00 to 7:00 and takes twelve minutes.
 
 ## Not in this version
 
-- Playing a role in first person, as in the coffee shop.
+- Working in a role in first person, as in the coffee shop.
 - The guide, the accountant and the marketing specialist, whom EduDB also lists for a hotel.
 - Loans, investors, a second hotel, a restaurant for guests from outside.
 - A room of VRoom is only a look: its size and furniture do not change the price or the reviews.
-- `Hotel AI` and the automations of Hotel Upwork: the plan names them, the game only does the prices.
+- `Hotel AI` and the automations of Hotel Upwork: the plan names them, the simulator only does the prices.
 
 ## Where the numbers come from
 
 Money is in hryvnia. Read on 2026-12-31.
 
-| Number | In the game | Source |
+| Number | In the simulator | Source |
 | --- | --- | --- |
 | Plans of the program | 0, 799 and 1,299 a month | [Hotel Upwork](https://hotelup.work) |
 | Roles and duties | Five of nine | [EduDB, hotel](https://edudb.webart.work/business/hotel) |
@@ -42,7 +42,7 @@ Money is in hryvnia. Read on 2026-12-31.
 | Tourist tax | 43.24 for a guest and a night | 0.5% of the minimum wage of 8,647, the most a community may take from guests from Ukraine |
 | Taxes of the sole trader | Groups 2 and 3 of 2026 | `Taxes2026` of [3d-unity-business](https://github.com/IT-Kamianets/3d-unity-business) |
 
-Numbers of the game, not statistics: prices of rooms and furniture, rent, demand by month and weekday, the 15% that a platform keeps, how often things break, and what a review changes.
+Numbers of the simulator, not statistics: prices of rooms and furniture, rent, demand by month and weekday, the 15% that a platform keeps, how often things break, and what a review changes.
 
 ## For developers
 

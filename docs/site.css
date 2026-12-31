@@ -4,7 +4,8 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 1.0625rem/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--brand); }
-a:focus-visible, .btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+footer a:focus-visible { outline-color: var(--amber); }
 .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 2; background: var(--cream); padding: .5rem 1rem; }

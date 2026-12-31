@@ -1,6 +1,6 @@
 # Hotel Business Simulator: agent guide
 
-A single player business game by Web Art Work on the **IT Kamianets 3D Engine**, Unity **6000.7**. The player owns a small hotel with ten rooms, hires the roles EduDB lists for it (https://edudb.webart.work/business/hotel), runs it with Hotel Upwork (https://hotelup.work) and furnishes rooms with VRoom. Time goes on while the game is closed.
+A business simulator for one person by Web Art Work on the **IT Kamianets 3D Engine**, Unity **6000.7**. The player owns a small hotel with ten rooms, hires the roles EduDB lists for it (https://edudb.webart.work/business/hotel), runs it with Hotel Upwork (https://hotelup.work) and furnishes rooms with VRoom. Time goes on while the game is closed.
 
 It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/packages.md before adding an engine package, and [roadmap.md](roadmap.md) before building something new.
 
@@ -35,6 +35,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 - **A room of VRoom** needs a door and has to fit into the room of the hotel (`HotelPlan.RoomRect`). It is turned with its door to the corridor. Loading it again does the same as the first time.
 - What another simulator would need too goes into a package, without words, prices or places of the hotel. Packages are pinned to tags in `Packages/manifest.json`; a change to one is a pull request in its own repository.
 - Read input only through `3d-unity-input`.
+- **It is a simulator, not a game** (owner, 2026-12-31). No text that people see says game, play or player, in Ukrainian гра, грати, гравець: say simulator, begin, work, user (симулятор, почати, працювати, користувач). Names in the code stay.
 - Two languages in the same change. Texts with values use `Say.It("Room {0}", number)`, never `+`. Texts are short and plain, without em dashes. Tests fail when a text is missing or cut.
 - Money is in hryvnia, days are dates.
 - Never commit a keystore, a key or a token.
@@ -45,4 +46,4 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 2. `Hotel > Build Scene`, then the tests of both modes.
 3. `Hotel > Build Windows Player`, then the installer with Inno Setup 6. `Hotel > Build Android APK`. One after the other, never at the same time.
 4. Merge through a pull request, then, when the owner asks, a GitHub release `v<version>` with `Hotel-Business-Simulator-Setup.exe`, the zip and the APK. The game updates itself from the file that ends with `-Setup.exe`.
-5. With the first release the website gets its download buttons, at the top and in the section `download`, as on the site of the coffee shop. They link to `releases/latest/download/`.
+5. With the first release the website gets its download buttons, at the top and in the section `download`, as on the site of the coffee shop. They link to `releases/latest/download/`. The same change replaces the heading "The first release is on its way" and the line about files that will appear, in both languages.
