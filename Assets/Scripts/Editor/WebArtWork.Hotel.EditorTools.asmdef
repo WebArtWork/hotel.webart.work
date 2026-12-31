@@ -1,0 +1,21 @@
+{
+	"name": "WebArtWork.Hotel.EditorTools",
+	"rootNamespace": "WebArtWork.Hotel.EditorTools",
+	"references": [
+		"WebArtWork.Hotel",
+		"ITKamianets.Engine.Graybox",
+		"ITKamianets.Engine.Graybox.Editor",
+		"ITKamianets.Engine.Language",
+		"ITKamianets.Engine.People",
+		"ITKamianets.Engine.People.Editor",
+		"ITKamianets.Engine.SimUi",
+		"ITKamianets.Engine.Street",
+		"ITKamianets.Engine.Street.Editor",
+		"ITKamianets.Engine.TopDown",
+		"ITKamianets.Engine.Update",
+		"Unity.RenderPipelines.Core.Runtime",
+		"Unity.RenderPipelines.Universal.Runtime"
+	],
+	"includePlatforms": ["Editor"],
+	"autoReferenced": true
+}

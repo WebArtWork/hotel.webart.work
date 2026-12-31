@@ -1,0 +1,23 @@
+{
+	"name": "WebArtWork.Hotel",
+	"rootNamespace": "WebArtWork.Hotel",
+	"references": [
+		"ITKamianets.Engine.Business",
+		"ITKamianets.Engine.Core",
+		"ITKamianets.Engine.Input",
+		"ITKamianets.Engine.Language",
+		"ITKamianets.Engine.People",
+		"ITKamianets.Engine.Save",
+		"ITKamianets.Engine.Service",
+		"ITKamianets.Engine.SimUi",
+		"ITKamianets.Engine.Street",
+		"ITKamianets.Engine.TopDown",
+		"ITKamianets.Engine.UI",
+		"ITKamianets.Engine.Update",
+		"ITKamianets.Engine.VRoom",
+		"UnityEngine.UI"
+	],
+	"overrideReferences": true,
+	"precompiledReferences": ["Newtonsoft.Json.dll"],
+	"autoReferenced": true
+}

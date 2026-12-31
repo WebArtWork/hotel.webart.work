@@ -1,0 +1,46 @@
+# Hotel Business Simulator: agent guide
+
+A single player business game by Web Art Work on the **IT Kamianets 3D Engine**, Unity **6000.7**. The player owns a small hotel with ten rooms, hires the roles EduDB lists for it (https://edudb.webart.work/business/hotel), runs it with Hotel Upwork (https://hotelup.work) and furnishes rooms with VRoom. Time goes on while the game is closed.
+
+It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/packages.md before adding an engine package, and [roadmap.md](roadmap.md) before building something new.
+
+## Where things are
+
+| Folder | What |
+| --- | --- |
+| `Assets/Scripts/GameInfo.cs` | Name, version, ids and addresses |
+| `Assets/Scripts/Business/` | The rules, plain C# without Unity. `Catalog` has every number that is not a law, `HotelState` is the save, `Hotel` moves it: `Bookings.cs` who comes and what they say, `Work.cs` desk, cleaning and repairs, `Team.cs` hiring, the week and the plan of the program |
+| `Assets/Scripts/Software/` | The real products: Hotel Upwork, EduDB, VRoom, one folder each with its logo. `SoftwareLibrary` is the list |
+| `Assets/Scripts/Game/` | `HotelGame`, the root: real time, save, decisions. `HotelPlan` has the places and ways of the building, `HotelBuilding` shows rooms and floors, `PeopleView` guests and team, `RoomDesigns` rooms from VRoom |
+| `Assets/Scripts/Screens/` | The bar, the settings and the tablet with its apps, on `3d-unity-simui` |
+| `Assets/Scripts/Texts/` | Sentences for ids, and the Ukrainian texts. The English text in the code is the key |
+| `Assets/Scripts/Editor/` | `HotelSceneBuilder` builds the scene, `ReleaseBuilder` the players |
+| `Assets/Generated/`, `Assets/Scenes/` | Made by `HotelSceneBuilder`. Never edit by hand |
+| `Assets/Tests/` | `EditMode`: the rules. `PlayMode`: the real scene through its real buttons. `HOTEL_SHOTS=<folder>` makes it save pictures of every screen |
+
+## Rules
+
+- **Time away equals time watched.** The rules are deterministic: what looks random comes from the seed, a number and a kind (`Luck`). Kinds 100 to 139 belong to `Bookings.cs`, 140 to 159 to `Work.cs`, 200 and up to views. A test compares both ways.
+- **The names of public fields are the names in the save**, and ids of roles, rooms, plans, channels and reasons are in it too. After the first release never rename one and never change the numbers of `Hotel.Clock`.
+- A day goes from 7:00 to 7:00, so one night of a guest lies in one day. After midnight the date on the wall is already the next one (`DateNow`).
+- **A booking holds its room** (`Holds`) from the request to the departure. Ask `IsFree`, `HolderOf` and `GuestIn`, never look at `Room` alone: only on paper, without a program, a room is sold twice.
+- **The owner has five hours a day** for the desk and the rooms (`OwnerHours`). Without this limit nobody needs a team. The owner alone still earns something, so a player can always recover. Tests check both, and that every plan is worth its price.
+- The rules ask for a `Parts` of a plan, never for the name of a product. Name, words, plans and prices of Hotel Upwork follow its public site: change them only when the site changes.
+- Views only show. They may lag or skip people, but never decide a stay.
+- Never put a call with an effect into the arguments of `listener?.Something(...)`: nobody listens while the game is closed.
+- **A device shows the business, never how to work.** A button of the game never stands on the screen of the tablet: `AddPutAway` stands next to it.
+- What the player should do next stands under the clock, never in a corner.
+- EduDB is the first tab of `Team` and the only place where people are hired.
+- **A room of VRoom** needs a door and has to fit into the room of the hotel (`HotelPlan.RoomRect`). It is turned with its door to the corridor. Loading it again does the same as the first time.
+- What another simulator would need too goes into a package, without words, prices or places of the hotel. Packages are pinned to tags in `Packages/manifest.json`; a change to one is a pull request in its own repository.
+- Read input only through `3d-unity-input`.
+- Two languages in the same change. Texts with values use `Say.It("Room {0}", number)`, never `+`. Texts are short and plain, without em dashes. Tests fail when a text is missing or cut.
+- Money is in hryvnia, days are dates.
+- Never commit a keystore, a key or a token.
+
+## Release
+
+1. The version in `GameInfo.cs` and `installer/Installer.iss`.
+2. `Hotel > Build Scene`, then the tests of both modes.
+3. `Hotel > Build Windows Player`, then the installer with Inno Setup 6. `Hotel > Build Android APK`. One after the other, never at the same time.
+4. Merge through a pull request, then, when the owner asks, a GitHub release `v<version>` with `Hotel-Business-Simulator-Setup.exe`, the zip and the APK. The game updates itself from the file that ends with `-Setup.exe`.
