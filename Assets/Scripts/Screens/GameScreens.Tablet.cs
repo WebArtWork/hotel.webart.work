@@ -625,10 +625,12 @@ namespace WebArtWork.Hotel
 		}
 
 		/// <summary>Puts the tablet away and brings the camera over a room.</summary>
-		void LookAt(int number)
+		public void LookAt(int number)
 		{
 			var rect = HotelPlan.RoomRect(number);
-			Overhead.Focus = new Vector3(rect.center.x, 0f, rect.center.y);
+			// The camera looks at the ground: a room upstairs is seen in the middle when it looks past it.
+			var past = Catalog.Place(number).Floor * HotelPlan.FloorHeight / Mathf.Tan(Overhead.Pitch * Mathf.Deg2Rad);
+			Overhead.Focus = new Vector3(rect.center.x, 0f, rect.center.y) + Quaternion.Euler(0f, Overhead.Yaw, 0f) * Vector3.forward * past;
 			Overhead.Distance = 17f;
 			App = null;
 			Game.Look(Catalog.Place(number).Floor);
