@@ -247,6 +247,40 @@ namespace WebArtWork.Hotel.Tests
 			return File.Exists(path) ? new VRoomClient.Answer(200, File.ReadAllBytes(path)) : new VRoomClient.Answer(404, null);
 		}
 
+		/// <summary>The pictures of the website in docs/.</summary>
+		[UnityTest]
+		public IEnumerator Website_Pictures()
+		{
+			if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HOTEL_SHOTS"))) Assert.Ignore("Only with HOTEL_SHOTS");
+			yield return Grown(20);
+			// The message about the time away goes.
+			yield return new WaitForSecondsRealtime(7f);
+			var hour = 7;
+			foreach (var at in new[] { 8, 11, 15, 17 })
+			{
+				yield return Pass((at - hour) * 30_000);
+				hour = at;
+				foreach (var floor in new[] { 0, 1 })
+				{
+					_game.Look(floor);
+					yield return Shot("site-" + at + "-" + floor, false);
+					yield return Shot("site-seo-" + at + "-" + floor, false, 1200, 630);
+					foreach (var language in new[] { Language.English, Language.Ukrainian })
+					{
+						_game.ChooseLanguage(language);
+						yield return Shot("site-" + at + "-" + floor + "-" + language);
+					}
+				}
+			}
+			foreach (var number in new[] { 101, 202, 203, 204, 205, 206, 207 })
+			{
+				_screens.LookAt(number);
+				_screens.Overhead.Snap();
+				yield return null;
+				yield return Shot("site-room-" + number, false);
+			}
+		}
+
 		/// <summary>Paste a link, the room gets the design; a hall is too big, and an unknown id keeps the furniture.</summary>
 		[UnityTest]
 		public IEnumerator Design_OfVRoom_FurnishesARoom()
@@ -277,6 +311,12 @@ namespace WebArtWork.Hotel.Tests
 			yield return null;
 			yield return Press("Room 203");
 			yield return Press("LookAt");
+			_screens.Overhead.Snap();
+			yield return null;
+			var middle = HotelPlan.RoomRect(203).center;
+			var seen = Camera.main.WorldToViewportPoint(new Vector3(middle.x, HotelPlan.FloorHeight, middle.y));
+			Assert.AreEqual(0.5f, seen.x, 0.1f);
+			Assert.AreEqual(0.5f, seen.y, 0.1f);
 			yield return Pass(3_000);
 			yield return Shot("60-vroom");
 			foreach (var (id, problem) in new[] { ("00000000000000000000000000000002", "This design is bigger than the room"), ("00000000000000000000000000000009", "VRoom has no project with this id") })
@@ -303,7 +343,8 @@ namespace WebArtWork.Hotel.Tests
 			Assert.IsNull(_game.Hotel.RoomOf(101).Design);
 		}
 
-		IEnumerator Shot(string name)
+		/// <summary>A picture of what the player sees. The screens are drawn over the world without its light and colour effects, as in the game.</summary>
+		IEnumerator Shot(string name, bool screens = true, int width = 1600, int height = 900)
 		{
 			var folder = Environment.GetEnvironmentVariable("HOTEL_SHOTS");
 			if (string.IsNullOrEmpty(folder)) yield break;
@@ -315,25 +356,50 @@ namespace WebArtWork.Hotel.Tests
 			// The animations of the screens and the light come to rest.
 			for (var i = 0; i < 20; i++) yield return null;
 			var lens = Camera.main;
-			var target = new RenderTexture(1600, 900, 24) { antiAliasing = 4 };
-			var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(canvas => canvas.isRootCanvas && canvas.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
-			lens.targetTexture = target;
-			foreach (var canvas in canvases)
-			{
-				canvas.renderMode = RenderMode.ScreenSpaceCamera;
-				canvas.worldCamera = lens;
-				canvas.planeDistance = lens.nearClipPlane + 0.05f;
-			}
-			Canvas.ForceUpdateCanvases();
+			var world = new RenderTexture(width, height, 24) { antiAliasing = 4 };
+			lens.targetTexture = world;
 			lens.Render();
 			lens.targetTexture = null;
-			foreach (var canvas in canvases) canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+			var target = world;
+			if (screens)
+			{
+				var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(canvas => canvas.isRootCanvas && canvas.renderMode == RenderMode.ScreenSpaceOverlay).ToList();
+				// Names over people stand where the real window has them, and this picture has another size.
+				var names = GameObject.Find("Floaters");
+				if (names != null) names.SetActive(false);
+				var back = new GameObject("Back", typeof(Canvas), typeof(RawImage)).GetComponent<Canvas>();
+				back.GetComponent<RawImage>().texture = world;
+				back.sortingOrder = -1000;
+				canvases.Add(back);
+				// Far below the hotel, so it sees nothing but the screens.
+				var glass = new GameObject("Glass").AddComponent<Camera>();
+				glass.enabled = false;
+				glass.transform.position = Vector3.down * 5000f;
+				glass.nearClipPlane = 0.3f;
+				glass.farClipPlane = 5f;
+				glass.targetTexture = target = new RenderTexture(width, height, 24) { antiAliasing = 4 };
+				foreach (var canvas in canvases)
+				{
+					canvas.renderMode = RenderMode.ScreenSpaceCamera;
+					canvas.worldCamera = glass;
+					canvas.planeDistance = 1f;
+				}
+				Canvas.ForceUpdateCanvases();
+				glass.Render();
+				canvases.Remove(back);
+				Object.DestroyImmediate(back.gameObject);
+				foreach (var canvas in canvases) canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+				glass.targetTexture = null;
+				Object.DestroyImmediate(glass.gameObject);
+				if (names != null) names.SetActive(true);
+			}
 			RenderTexture.active = target;
-			var picture = new Texture2D(1600, 900, TextureFormat.RGB24, false);
-			picture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+			var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
+			picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
 			RenderTexture.active = null;
 			File.WriteAllBytes(Path.Combine(folder, name + ".png"), picture.EncodeToPNG());
 			Object.Destroy(picture);
+			world.Release();
 			target.Release();
 			yield return null;
 		}

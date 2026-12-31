@@ -2,7 +2,7 @@
 
 Run your own small hotel: furnish the rooms, hire a team, sell nights and keep the guests happy. The hotel never closes, and it goes on while the game is closed: when you open it again, all the time that passed is calculated.
 
-Single player, for Windows and Android. Built with Unity 6000.7 on the [IT Kamianets 3D Engine](https://3d.itkamianets.com), from the [business simulator starter](https://github.com/IT-Kamianets/3d-constructor-business).
+Website: [hotel.webart.work](https://hotel.webart.work). Single player, for Windows and Android. Built with Unity 6000.7 on the [IT Kamianets 3D Engine](https://3d.itkamianets.com), from the [business simulator starter](https://github.com/IT-Kamianets/3d-constructor-business).
 
 The first simulator of this family: [Coffee Shop Business Simulator](https://github.com/WebArtWork/coffee-shop.webart.work).
 

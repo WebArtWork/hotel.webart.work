@@ -17,6 +17,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 | `Assets/Scripts/Editor/` | `HotelSceneBuilder` builds the scene, `ReleaseBuilder` the players |
 | `Assets/Generated/`, `Assets/Scenes/` | Made by `HotelSceneBuilder`. Never edit by hand |
 | `Assets/Tests/` | `EditMode`: the rules. `PlayMode`: the real scene through its real buttons. `HOTEL_SHOTS=<folder>` makes it save pictures of every screen |
+| `docs/` | The website, GitHub Pages from `master`: Ukrainian in `docs/index.html` (the default), English in `docs/en/index.html`. Change both languages together. Its pictures come from the test `Website_Pictures` |
 
 ## Rules
 
@@ -40,7 +41,8 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 
 ## Release
 
-1. The version in `GameInfo.cs` and `installer/Installer.iss`.
+1. The version in `GameInfo.cs`, `installer/Installer.iss`, `docs/index.html` and `docs/en/index.html` (twice in each).
 2. `Hotel > Build Scene`, then the tests of both modes.
 3. `Hotel > Build Windows Player`, then the installer with Inno Setup 6. `Hotel > Build Android APK`. One after the other, never at the same time.
 4. Merge through a pull request, then, when the owner asks, a GitHub release `v<version>` with `Hotel-Business-Simulator-Setup.exe`, the zip and the APK. The game updates itself from the file that ends with `-Setup.exe`.
+5. With the first release the website gets its download buttons, at the top and in the section `download`, as on the site of the coffee shop. They link to `releases/latest/download/`.
