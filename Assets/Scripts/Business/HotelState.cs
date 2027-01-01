@@ -25,6 +25,13 @@ namespace WebArtWork.Hotel
 		/// <summary>The id of a VRoom project that furnishes this room; null for the furniture of the game.</summary>
 		public string Design;
 
+		/// <summary>Somebody looked after the details: the next guest finds the room worth its price.</summary>
+		public bool Care;
+		/// <summary>The day somebody checked that everything works; 0 when nobody did.</summary>
+		public long CheckedDay;
+
+		public bool ShouldSerializeCare() => Care;
+		public bool ShouldSerializeCheckedDay() => CheckedDay != 0;
 		public bool ShouldSerializeWorkLeft() => WorkLeft != 0;
 		public bool ShouldSerializeBroken() => Broken != null;
 		public bool ShouldSerializeRepairLeft() => RepairLeft != 0;
@@ -60,6 +67,9 @@ namespace WebArtWork.Hotel
 		public int Breakfasts;
 		public int BadNights;
 		public int Services;
+		/// <summary>The details of the room were looked after before they came.</summary>
+		public bool Care;
+		public bool ShouldSerializeCare() => Care;
 		/// <summary>Who checked them in, for the review.</summary>
 		public string StaffId;
 
@@ -146,6 +156,15 @@ namespace WebArtWork.Hotel
 
 		/// <summary>How long the owner worked with their hands today.</summary>
 		public int OwnerTicks;
+
+		/// <summary>Breakfasts that the player has prepared for the next morning.</summary>
+		public int Portions;
+		/// <summary>Requests the player has answered: all of them, and those of one day.</summary>
+		public long HandRequests;
+		public long HandDay;
+		public int HandToday;
+		/// <summary>Good tasks by the id of the skill.</summary>
+		public Dictionary<string, int> Learned = new Dictionary<string, int>();
 
 		public List<Employee> Team = new List<Employee>();
 		/// <summary>The player changed the plan of the week, so it is not made again.</summary>

@@ -231,8 +231,8 @@ namespace WebArtWork.Hotel.Tests
 		[Test]
 		public void EveryName_IsTranslated()
 		{
-			var names = Catalog.FirstNames.Concat(Catalog.GuestNames).Concat(Catalog.PriceNames).Concat(Catalog.Kinds.Select(k => k.Name)).Concat(Catalog.Roles.Select(r => r.Name)).Concat(Apps.All)
-				.Concat(new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Owner", "RECEPTION", "HOTEL", "Tablet", "Settings", "Hire", "Skill", "Week", "Choose", "Close", "Open", "Closed" })
+			var names = Catalog.FirstNames.Concat(Catalog.GuestNames).Concat(Catalog.PriceNames).Concat(Catalog.Kinds.Select(k => k.Name)).Concat(Catalog.Roles.Select(r => r.Name)).Concat(Apps.All).Concat(Skills.All.Select(s => s.Name)).Concat(Enum.GetValues(typeof(Place)).Cast<Place>().Select(PlayScreen.Name))
+				.Concat(new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Owner", "RECEPTION", "HOTEL", "Tablet", "Settings", "Hire", "Skill", "Week", "Choose", "Close", "Open", "Closed", "Work", "Begin", "Phone", "Perfect!", "Too early", "Too late", "Right!", "No: {0}", "The change was {0}" })
 				.Concat(Enum.GetValues(typeof(Stage)).Cast<Stage>().Select(GameTexts.StageOf)).Concat(BreakIds.All.Select(GameTexts.Broken));
 			CollectionAssert.IsEmpty(names.Where(name => !Say.Has(name)));
 		}

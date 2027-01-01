@@ -9,9 +9,10 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 | Folder | What |
 | --- | --- |
 | `Assets/Scripts/GameInfo.cs` | Name, version, ids and addresses |
-| `Assets/Scripts/Business/` | The rules, plain C# without Unity. `Catalog` has every number that is not a law, `HotelState` is the save, `Hotel` moves it: `Bookings.cs` who comes and what they say, `Work.cs` desk, cleaning and repairs, `Team.cs` hiring, the week and the plan of the program |
+| `Assets/Scripts/Business/` | The rules, plain C# without Unity. `Catalog` has every number that is not a law, `HotelState` is the save, `Hotel` moves it: `Bookings.cs` who comes and what they say, `Work.cs` desk, cleaning and repairs, `Hands.cs` what the user does with their own hands, `Team.cs` hiring, the week and the plan of the program |
 | `Assets/Scripts/Software/` | The real products: Hotel Upwork, EduDB, VRoom, one folder each with its logo. `SoftwareLibrary` is the list |
 | `Assets/Scripts/Game/` | `HotelGame`, the root: real time, save, decisions. `HotelPlan` has the places and ways of the building, `HotelBuilding` shows rooms and floors, `PeopleView` guests and team, `RoomDesigns` rooms from VRoom |
+| `Assets/Scripts/Play/` | Working in a role in first person: `HotelJob` the tasks and questions of every role, `WorkPlaces` where they are done, `RolePlay` the body and the eyes, `AutoWorker` does the work in tests |
 | `Assets/Scripts/Screens/` | The bar, the settings and the tablet with its apps, on `3d-unity-simui` |
 | `Assets/Scripts/Texts/` | Sentences for ids, and the Ukrainian texts. The English text in the code is the key |
 | `Assets/Scripts/Editor/` | `HotelSceneBuilder` builds the scene, `ReleaseBuilder` the players |
@@ -21,7 +22,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 
 ## Rules
 
-- **Time away equals time watched.** The rules are deterministic: what looks random comes from the seed, a number and a kind (`Luck`). Kinds 100 to 139 belong to `Bookings.cs`, 140 to 159 to `Work.cs`, 200 and up to views. A test compares both ways.
+- **Time away equals time watched.** The rules are deterministic: what looks random comes from the seed, a number and a kind (`Luck`). Kinds 100 to 139 belong to `Bookings.cs`, 140 to 159 to `Work.cs`, 160 to 179 to `Hands.cs`, 200 and up to views. A test compares both ways.
 - **The names of public fields are the names in the save**, and ids of roles, rooms, plans, channels and reasons are in it too. After the first release never rename one and never change the numbers of `Hotel.Clock`.
 - A day goes from 7:00 to 7:00, so one night of a guest lies in one day. After midnight the date on the wall is already the next one (`DateNow`).
 - **A booking holds its room** (`Holds`) from the request to the departure. Ask `IsFree`, `HolderOf` and `GuestIn`, never look at `Room` alone: only on paper, without a program, a room is sold twice.
@@ -31,7 +32,11 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 - Never put a call with an effect into the arguments of `listener?.Something(...)`: nobody listens while the game is closed.
 - **A device shows the business, never how to work.** A button of the game never stands on the screen of the tablet: `AddPutAway` stands next to it.
 - What the player should do next stands under the clock, never in a corner.
+- The tablet has three programs of their own: Hotel Upwork, EduDB and VRoom, each with its colours and its logo at the bottom of the rail. Only the owner has all of them.
 - EduDB is the first tab of `Team` and the only place where people are hired.
+- **Whoever works in a role is an extra pair of hands.** The team and the owner go on by the rules. What is in the hands (`TakeGuest`, `TakeDirtyRoom`, ...) is skipped by the rules, is not saved, and goes back with `HandsOff`.
+- Owner and booking manager have a tablet, the other roles a phone (`RoleDevices`).
+- A new task needs its place in `WorkPlaces`, both languages, and passes `RoleTests`, which walks to every place on foot and checks that the guest is really seen.
 - **A room of VRoom** needs a door and has to fit into the room of the hotel (`HotelPlan.RoomRect`). It is turned with its door to the corridor. Loading it again does the same as the first time.
 - What another simulator would need too goes into a package, without words, prices or places of the hotel. Packages are pinned to tags in `Packages/manifest.json`; a change to one is a pull request in its own repository.
 - Read input only through `3d-unity-input`.

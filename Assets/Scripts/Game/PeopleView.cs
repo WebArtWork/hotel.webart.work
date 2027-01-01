@@ -90,14 +90,30 @@ namespace WebArtWork.Hotel
 			foreach (var actor in _staff.Values) Hide(actor);
 		}
 
-		void Hide(Actor actor) => actor.Person.Hide(actor.Away && !actor.Walks || !_game.Building.Sees(actor.Person.transform.position));
+		void Hide(Actor actor) => actor.Person.Hide(actor.Away && !actor.Walks || !_game.Building.Sees(actor.Person.transform.position) || _game.Play.Playing && (actor.Person.transform.position - _game.Play.Motor.transform.position).magnitude < RolePlay.NearPerson);
+
+		/// <summary>The first person of a party, for whoever wants to look at them.</summary>
+		public PersonView Of(long booking)
+		{
+			var party = _parties.Find(p => p.Id == booking);
+			return party == null || party.People.Count == 0 ? null : party.People[0].Person;
+		}
+
+		/// <summary>The guest stands at the desk and does not walk any more.</summary>
+		public bool IsAtDesk(long booking)
+		{
+			var party = _parties.Find(p => p.Id == booking);
+			return party != null && party.People.Count > 0 && !party.People[0].Walks && (party.People[0].Spot.At - HotelPlan.Line(0).At).sqrMagnitude < 0.01f;
+		}
 
 		// ---- Guests ----
 
 		void Guests()
 		{
 			var hotel = _game.Hotel;
-			var line = 0;
+			// Whoever the player serves stands first.
+			var mine = hotel.MyGuest;
+			var line = mine == null ? 0 : 1;
 			foreach (var booking in hotel.State.Bookings)
 			{
 				if (booking.Stage != Stage.Waiting && booking.Stage != Stage.Staying && booking.Stage != Stage.Leaving) continue;
@@ -108,12 +124,13 @@ namespace WebArtWork.Hotel
 				{
 					var actor = party.People[i];
 					// Everybody passes the desk before the room, also when the key was given while they were still in the street.
-					if (atDesk) actor.Go(Beside(HotelPlan.Line(line), i));
+					if (atDesk) actor.Away = false;
+					if (atDesk) actor.Go(Beside(HotelPlan.Line(booking == mine ? 0 : line), i));
 					else Live(actor, booking, i);
 				}
 				if (!atDesk) continue;
-				if (party.People.Count > 0 && !party.People[0].Walks && booking.Stage == Stage.Waiting) _tags.Add(new NameTag(party.People[0].Person.transform, booking.Name, hotel.State.Tick - booking.Since > booking.Patience * 0.6));
-				line++;
+				if (party.People.Count > 0 && !party.People[0].Walks && booking.Stage == Stage.Waiting) _tags.Add(new NameTag(party.People[0].Person.transform, ITKamianets.Engine.Language.Say.It(booking.Name), hotel.State.Tick - booking.Since > booking.Patience * 0.6));
+				if (booking != mine) line++;
 			}
 			for (var i = _parties.Count - 1; i >= 0; i--)
 			{
@@ -149,7 +166,8 @@ namespace WebArtWork.Hotel
 			return party;
 		}
 
-		static Spot InRoom(Booking booking, int index) => index == 0 ? HotelPlan.InRoom(booking.Room, 0.9f, 0.5f, -90f) : HotelPlan.InRoom(booking.Room, 0.4f - index * 0.7f, 1.6f, 180f);
+		/// <summary>On the free floor between the bed and the door: not on the bed and not behind the wall of the bathroom.</summary>
+		static Spot InRoom(Booking booking, int index) => HotelPlan.InRoom(booking.Room, index == 0 ? -0.3f : index == 1 ? -0.75f : -1.25f, index == 1 ? -0.75f : -0.15f, index == 1 ? 60f : 180f);
 
 		/// <summary>A day of a guest: breakfast, the town, the room, sleep.</summary>
 		void Live(Actor actor, Booking booking, int index)
@@ -211,6 +229,9 @@ namespace WebArtWork.Hotel
 			else if (cleaning != null && hotel.Here(RoleIds.Housekeeper) == 0 && !hotel.OwnerIsTired) Do(owner, HotelPlan.InRoom(cleaning.Number, -0.9f, 0.3f, 90f), true);
 			else Do(owner, HotelPlan.Owner, false);
 			owner.Person.Tired = hotel.OwnerIsTired;
+			// The player is the owner: nobody meets themselves.
+			owner.Away = _game.Play.IsOwner;
+			if (owner.Away) owner.Put(HotelPlan.Owner);
 
 			foreach (var id in _gone)
 			{

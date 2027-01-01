@@ -25,6 +25,7 @@ namespace WebArtWork.Hotel
 		public PersonView PersonPrefab;
 		public Material Basis;
 		public HotelBuilding Building;
+		public RolePlay Play;
 		public Light[] Lamps = new Light[0];
 
 		/// <summary>Set before the scene loads to keep tests away from the save of the player.</summary>
@@ -112,7 +113,11 @@ namespace WebArtWork.Hotel
 			if (paused) Save();
 		}
 
-		void OnApplicationQuit() => Save();
+		void OnApplicationQuit()
+		{
+			Play.End();
+			Save();
+		}
 
 		public void Save()
 		{
@@ -138,6 +143,20 @@ namespace WebArtWork.Hotel
 			Changed?.Invoke();
 		}
 
+		/// <summary>The player begins to work in a role. A new shift ends the one before.</summary>
+		public void Work(string roleId)
+		{
+			Play.Begin(roleId);
+			Changed?.Invoke();
+		}
+
+		public void FinishWork()
+		{
+			Play.End();
+			Save();
+			Changed?.Invoke();
+		}
+
 		public void ChooseLanguage(Language language)
 		{
 			Say.Choose(language);
@@ -146,6 +165,7 @@ namespace WebArtWork.Hotel
 
 		public void StartAgain()
 		{
+			Play.End();
 			Hotel = new Hotel(new HotelState { StartDate = BusinessCalendar.NumberOf(DateTime.Today), Seed = Now() % 100000 });
 			People.Clear();
 			Save();

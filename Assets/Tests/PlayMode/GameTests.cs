@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 namespace WebArtWork.Hotel.Tests
 {
 	/// <summary>The real scene, through its real buttons. HOTEL_SHOTS names a folder for pictures of what the player sees.</summary>
-	public sealed class GameTests
+	public sealed partial class GameTests
 	{
 		const long Day = 720_000;
 		string _folder;
@@ -110,6 +110,9 @@ namespace WebArtWork.Hotel.Tests
 			yield return Press("Choose start");
 			_screens.OpenApp(Apps.Team);
 			yield return null;
+			// EduDB is its own program: the first tab of the team leads there.
+			yield return Press("Tab edudb");
+			Assert.AreEqual(Apps.Jobs, _screens.App);
 			yield return Press("Role " + RoleIds.Receptionist);
 			yield return Press("Hire");
 			Assert.AreEqual(1, _game.Hotel.State.Team.Count);
@@ -157,6 +160,7 @@ namespace WebArtWork.Hotel.Tests
 				Assert.AreEqual(app, _screens.App);
 				Assert.IsNull(Find("SeePlans"), app + " is locked with the best plan");
 				CheckTexts(app, language);
+				foreach (var software in SoftwareLibrary.All) Assert.IsNotNull(Find("Program " + software.Id), app);
 				yield return Shot("10-" + app + "-" + language);
 			}
 			_screens.OpenApp(Apps.Team);
@@ -196,6 +200,23 @@ namespace WebArtWork.Hotel.Tests
 		}
 
 		static readonly string[] Own = { "Hotel Upwork", "EduDB", "VRoom", "English", "Start", "Pro", "Enterprise", "Hotel AI", "Hotel Business", "id" };
+
+		[UnityTest]
+		public IEnumerator Programs_StandOnTheTablet_AndOpen()
+		{
+			yield return Grown(1);
+			yield return Press("Tablet");
+			yield return Press("Program vroom");
+			Assert.AreEqual(Apps.Designs, _screens.App);
+			yield return Press("Program edudb");
+			Assert.AreEqual(Apps.Jobs, _screens.App);
+			yield return Press("Program hotel-upwork");
+			Assert.AreEqual(Apps.Overview, _screens.App);
+			_screens.OpenApp(Apps.Rooms);
+			yield return null;
+			yield return Press("OpenVRoom");
+			Assert.AreEqual(Apps.Designs, _screens.App);
+		}
 
 		[UnityTest]
 		public IEnumerator FreePlan_ShowsWhatIsLocked()

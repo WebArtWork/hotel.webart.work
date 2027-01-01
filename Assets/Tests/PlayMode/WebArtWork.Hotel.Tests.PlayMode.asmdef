@@ -1,7 +1,7 @@
 {
 	"name": "WebArtWork.Hotel.Tests.PlayMode",
 	"rootNamespace": "WebArtWork.Hotel.Tests",
-	"references": ["WebArtWork.Hotel", "ITKamianets.Engine.Business", "ITKamianets.Engine.Language", "ITKamianets.Engine.People", "ITKamianets.Engine.SimUi", "ITKamianets.Engine.Service", "ITKamianets.Engine.Street", "ITKamianets.Engine.TopDown", "ITKamianets.Engine.VRoom", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+	"references": ["WebArtWork.Hotel", "ITKamianets.Engine.Character", "ITKamianets.Engine.CharacterView.Camera", "ITKamianets.Engine.CharacterView.Controls", "ITKamianets.Engine.Work", "ITKamianets.Engine.Business", "ITKamianets.Engine.Language", "ITKamianets.Engine.People", "ITKamianets.Engine.SimUi", "ITKamianets.Engine.Service", "ITKamianets.Engine.Street", "ITKamianets.Engine.TopDown", "ITKamianets.Engine.VRoom", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
 	"includePlatforms": [],
 	"overrideReferences": true,
 	"precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],

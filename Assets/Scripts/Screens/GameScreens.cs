@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ITKamianets.Engine.Input;
 using ITKamianets.Engine.Language;
 using ITKamianets.Engine.SimUi;
 using ITKamianets.Engine.TopDown;
@@ -25,7 +26,7 @@ namespace WebArtWork.Hotel
 		RectTransform _safe, _panel, _task, _bar;
 		readonly RectTransform[] _cards = new RectTransform[3];
 		Text _cash, _today, _clock, _date, _rating, _rooms, _taskText;
-		Button _doors, _floor, _device, _settings;
+		Button _doors, _floor, _work, _device, _settings;
 		Tablet _tablet;
 		float _next;
 		readonly Queue<(string Text, bool Good)> _news = new Queue<(string, bool)>();
@@ -37,7 +38,7 @@ namespace WebArtWork.Hotel
 		{
 			// Night blue and gold: the colours of the icon.
 			(UiKit.Colours.Brand, UiKit.Colours.BrandDark, UiKit.Colours.Amber) = (CrmTheme.Hex(0x24344D), CrmTheme.Hex(0x182438), CrmTheme.Hex(0xE3A83B));
-			_kit = new UiKit { Program = () => SoftwareLibrary.Hotel };
+			_kit = new UiKit { Program = () => Apps.ProgramOf(App) };
 			AddIcons();
 			UiBuilder.EnsureEventSystem(transform);
 			var canvas = UiBuilder.CreateCanvas(transform, "Screens");
@@ -46,6 +47,7 @@ namespace WebArtWork.Hotel
 			var pad = UiBuilder.Box("CameraPad", canvas.transform, Vector2.zero, Vector2.one, Color.clear).AddComponent<CameraPad>();
 			pad.Camera = Overhead;
 			pad.Lens = Lens;
+			_pad = pad;
 			_floaters = new Floaters(_kit, (RectTransform)canvas.transform, Lens);
 			var safe = new GameObject("SafeArea", typeof(RectTransform));
 			safe.transform.SetParent(canvas.transform, false);
@@ -70,16 +72,19 @@ namespace WebArtWork.Hotel
 			_taskText = _kit.Raw(_task, "", 20, 0, 660, 62, 25, UiKit.Colours.Cream, TextAnchor.MiddleCenter, true, false);
 
 			(_cards[0], _cards[1], _cards[2]) = (money, clock, rating);
-			var bar = _bar = Anchor(_kit.Card("Places", _safe, 0, 0, 980, 96, UiKit.Colours.Cream), new Vector2(0.5f, 0f), new Vector2(0f, 20f));
+			var bar = _bar = Anchor(_kit.Card("Places", _safe, 0, 0, 1200, 96, UiKit.Colours.Cream), new Vector2(0.5f, 0f), new Vector2(0f, 20f));
 			_doors = _kit.Button(bar, "", 10, 12, 270, 72, UiKit.Look.Accent, () => Game.Do(h => h.SetOpen(!h.State.Open)), 27);
 			_doors.name = "Doors";
 			_floor = _kit.Button(bar, "", 290, 12, 230, 72, UiKit.Look.Quiet, () => Game.Look(1 - Game.Building.Floor), 27);
 			_floor.name = "Floor";
-			_device = _kit.Button(bar, "Tablet", 530, 12, 220, 72, UiKit.Look.Quiet, () => OpenApp(App == null ? Apps.Overview : null), 27);
+			_work = _kit.Button(bar, "Work", 530, 12, 210, 72, UiKit.Look.Primary, () => OpenWork(!WorkOpen), 27);
+			_work.name = "Work";
+			_device = _kit.Button(bar, "Tablet", 750, 12, 220, 72, UiKit.Look.Quiet, () => OpenApp(App == null ? Apps.Overview : null), 27);
 			_device.name = "Tablet";
-			_settings = _kit.Button(bar, "Settings", 760, 12, 210, 72, UiKit.Look.Quiet, () => OpenSettings(!SettingsOpen), 25);
+			_settings = _kit.Button(bar, "Settings", 980, 12, 210, 72, UiKit.Look.Quiet, () => OpenSettings(!SettingsOpen), 25);
 			_settings.name = "Settings";
 
+			BeginPlay(canvas.transform);
 			Game.Changed += Rebuild;
 			Game.Paid += (sum, place) => _floaters.Rise(UiKit.Signed(sum), place, UiKit.Colours.Brand);
 			Game.Told += (text, good) => { if (_news.Count < 4) _news.Enqueue((text, good)); };
@@ -96,13 +101,17 @@ namespace WebArtWork.Hotel
 		public void OpenApp(string app)
 		{
 			App = app;
-			SettingsOpen = false;
+			SettingsOpen = WorkOpen = false;
+			_summary = null;
+			if (Game.Play.Playing) Game.Play.OnDevice = app != null;
 			Rebuild();
 		}
 
 		public void OpenSettings(bool open)
 		{
 			SettingsOpen = open;
+			WorkOpen = false;
+			_summary = null;
 			App = null;
 			Rebuild();
 		}
@@ -117,7 +126,7 @@ namespace WebArtWork.Hotel
 			var line = 0;
 			foreach (var booking in s.Bookings)
 				if (booking.Stage == Stage.Waiting) line++;
-			if (hotel.OwnerIsTired && s.Team.Count == 0) return "You are tired. Hire somebody in EduDB: Tablet, Team";
+			if (hotel.OwnerIsTired && s.Team.Count == 0) return "You are tired. Hire somebody: Tablet, EduDB";
 			if (line >= 3 && hotel.Count(RoleIds.Receptionist) == 0) return "Guests wait at the desk: you need a receptionist";
 			var dirty = 0;
 			foreach (var room in s.Rooms)
@@ -130,17 +139,25 @@ namespace WebArtWork.Hotel
 		{
 			if (_panel != null) Destroy(_panel.gameObject);
 			if (_tablet != null) Destroy(_tablet.Body.gameObject);
+			if (_phone != null) Destroy(_phone.Body.gameObject);
 			_panel = null;
 			_tablet = null;
+			_phone = null;
+			var playing = Game.Play.Playing;
+			_pad.gameObject.SetActive(!playing);
 			UiKit.SetState(_doors, true, Hotel.State.Open ? UiKit.Look.Quiet : UiKit.Look.Accent, Hotel.State.Open ? "Close the hotel" : "Open the hotel");
 			UiKit.SetState(_floor, true, UiKit.Look.Quiet, Game.Building.Floor == 0 ? "Go to floor 2" : "Go to floor 1");
 			UiKit.SetState(_device, true, UiKit.Look.Quiet, "Tablet");
+			UiKit.SetState(_work, true, UiKit.Look.Primary, "Work");
 			UiKit.SetState(_settings, true, UiKit.Look.Quiet, "Settings");
 			// The tablet needs the whole screen: nothing of the game looks out from behind it.
-			_bar.gameObject.SetActive(App == null);
+			_bar.gameObject.SetActive(App == null && !playing);
 			foreach (var card in _cards) card.gameObject.SetActive(App == null);
 			if (SettingsOpen) Settings();
-			if (App != null) ShowTablet();
+			if (WorkOpen) WorkList();
+			if (_summary != null) Summary();
+			if (App != null && playing && !RoleDevices.HasTablet(Game.Play.RoleId)) ShowPhone();
+			else if (App != null) ShowTablet();
 			ShowNumbers();
 		}
 
@@ -173,7 +190,17 @@ namespace WebArtWork.Hotel
 
 		void Update()
 		{
-			_floaters.Update(App == null && !SettingsOpen ? Seen() : (IReadOnlyList<NameTag>)Array.Empty<NameTag>());
+			var input = EngineInput.Default;
+			if (input.UI.Pause.WasPressedThisFrame())
+			{
+				if (App != null) OpenApp(null);
+				else if (Game.Play.Playing) Game.Play.Paused = !Game.Play.Paused;
+				else if (WorkOpen || _summary != null) OpenWork(false);
+				else OpenSettings(!SettingsOpen);
+			}
+			if (Game.Play.Playing && App == null && input.Player.ToggleView.WasPressedThisFrame()) TakeDevice();
+			_play.Update();
+			_floaters.Update(App == null && !SettingsOpen && !WorkOpen && _summary == null ? Seen() : (IReadOnlyList<NameTag>)Array.Empty<NameTag>());
 			if (_news.Count > 0 && Time.unscaledTime >= _nextNews)
 			{
 				var (text, good) = _news.Dequeue();
@@ -183,7 +210,7 @@ namespace WebArtWork.Hotel
 			if (Time.unscaledTime < _next) return;
 			_next = Time.unscaledTime + 0.25f;
 			ShowNumbers();
-			if (_live != null && _tablet != null) _kit.Crm(true, () => _live());
+			if (_live != null && (_tablet != null || _phone != null)) _kit.Crm(true, () => _live());
 		}
 
 		readonly List<NameTag> _seen = new List<NameTag>();
@@ -192,8 +219,15 @@ namespace WebArtWork.Hotel
 		{
 			_seen.Clear();
 			foreach (var tag in Game.People.Tags)
-				if (tag.Who != null && Game.Building.Sees(tag.Who.position)) _seen.Add(tag);
+				if (tag.Who != null && Game.Building.Sees(tag.Who.position) && (!Game.Play.Playing || IsNear(tag.Who.position))) _seen.Add(tag);
 			return _seen;
+		}
+
+		/// <summary>In first person only the names of people in front of the player are read, not those behind walls and floors.</summary>
+		bool IsNear(Vector3 who)
+		{
+			var away = who - Game.Play.Motor.transform.position;
+			return Mathf.Abs(away.y) < 1f && away.magnitude < 5f && Vector3.Dot(away, Lens.transform.forward) > 0f;
 		}
 
 		void ShowNumbers()
@@ -205,10 +239,11 @@ namespace WebArtWork.Hotel
 			UiBuilder.SetText(_date, Hotel.DateNow + ", " + Say.It(s.Open ? "Open" : "Closed"));
 			UiBuilder.SetText(_rating, GameTexts.Stars(s.Rating));
 			UiBuilder.SetText(_rooms, Say.It("Rooms taken: {0} of {1}", Hotel.Occupied, s.Rooms.Count));
-			var step = App == null && !SettingsOpen ? NextStep(Hotel) : null;
+			var step = App == null && !SettingsOpen && !WorkOpen && _summary == null && !Game.Play.Playing ? NextStep(Hotel) : null;
 			_task.gameObject.SetActive(step != null);
 			if (step != null) UiBuilder.SetText(_taskText, Say.It(step));
 			_tablet?.ShowTime(Hotel.ClockHours);
+			_phone?.ShowTime(Hotel.ClockHours);
 		}
 	}
 }

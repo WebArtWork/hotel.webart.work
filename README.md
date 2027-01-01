@@ -11,8 +11,9 @@ The first simulator of this family: [Coffee Shop Business Simulator](https://git
 1. Furnish the first rooms: `Tablet`, `Rooms`. The building has ten on two floors: standard, comfort and family.
 2. Choose a plan of [Hotel Upwork](https://hotelup.work). `Start` is free and has the calendar and requests from your website. `Pro` adds booking platforms, cleaning, messages and payments, `Enterprise` prices that follow the demand.
 3. Open the hotel. You do everything yourself at first, but only for five hours a day: then you are tired, guests wait and rooms stay dirty.
-4. Hire people from [EduDB](https://edudb.webart.work/business/hotel): `Tablet`, `Team`. Receptionists, housekeepers, cooks, a booking manager and a maintenance worker, in three shifts.
-5. Give a room your own interior from [VRoom](https://github.com/IT-Kamianets/VRoom): `Rooms`, paste the link of a project.
+4. Hire people from [EduDB](https://edudb.webart.work/business/hotel): `Tablet`, `EduDB`. Receptionists, housekeepers, cooks, a booking manager and a maintenance worker, in three shifts.
+5. Give a room your own interior from [VRoom](https://github.com/IT-Kamianets/VRoom): `Tablet`, `VRoom`, choose a room and paste the link of a project.
+6. Work yourself: `Work`, choose a role. In first person you meet guests, clean rooms, make breakfast, answer requests or repair what breaks. The owner does all of it. The team goes on with the rest.
 
 A day in the hotel goes from 7:00 to 7:00 and takes twelve minutes.
 
@@ -22,7 +23,6 @@ A day in the hotel goes from 7:00 to 7:00 and takes twelve minutes.
 
 ## Not in this version
 
-- Working in a role in first person, as in the coffee shop.
 - The guide, the accountant and the marketing specialist, whom EduDB also lists for a hotel.
 - Loans, investors, a second hotel, a restaurant for guests from outside.
 - A room of VRoom is only a look: its size and furniture do not change the price or the reviews.

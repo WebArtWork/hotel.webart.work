@@ -106,10 +106,12 @@ namespace WebArtWork.Hotel
 					else CheckIn(booking, listener);
 				}
 			}
+			// Nobody gets angry while they are served.
+			if (MyGuest is Booking mine) mine.Since = s.Tick;
 			for (var i = 0; i < s.Bookings.Count; i++)
 			{
 				var waiting = s.Bookings[i];
-				if (waiting.Stage != Stage.Waiting || waiting.Id == s.AtDesk || s.Tick - waiting.Since < waiting.Patience) continue;
+				if (waiting.Stage != Stage.Waiting || waiting.Id == _myGuest || waiting.Id == s.AtDesk || s.Tick - waiting.Since < waiting.Patience) continue;
 				TurnAway(waiting, listener);
 			}
 		}
@@ -120,7 +122,7 @@ namespace WebArtWork.Hotel
 			Booking next = null;
 			foreach (var booking in State.Bookings)
 			{
-				if (booking.Stage != Stage.Leaving && booking.Stage != Stage.Waiting) continue;
+				if (booking.Stage != Stage.Leaving && booking.Stage != Stage.Waiting || booking.Id == _myGuest) continue;
 				if (booking.Stage == Stage.Waiting && !CanMoveIn(booking)) continue;
 				if (next == null || booking.Since < next.Since) next = booking;
 			}
@@ -155,6 +157,8 @@ namespace WebArtWork.Hotel
 			s.Today.Sales += booking.Price;
 			s.Today.Commission += fee;
 			s.Cash += booking.Price - fee;
+			var ready = RoomOf(booking.Room);
+			(booking.Care, ready.Care) = (ready.Care, false);
 			listener?.CheckedIn(booking);
 		}
 
@@ -197,6 +201,11 @@ namespace WebArtWork.Hotel
 			}
 			room.WorkLeft -= work;
 			if (room.WorkLeft > 0) return;
+			Clean(room, listener);
+		}
+
+		void Clean(Room room, IHotelListener listener)
+		{
 			room.WorkLeft = 0;
 			room.Cleaning = Cleaning.Ready;
 			room.ServedDay = Day;
@@ -211,6 +220,7 @@ namespace WebArtWork.Hotel
 			var bestRank = int.MaxValue;
 			foreach (var room in State.Rooms)
 			{
+				if (room.Number == _myRoom) continue;
 				int rank;
 				if (room.Cleaning == Cleaning.InWork) rank = 0;
 				else if (room.Cleaning == Cleaning.Dirty)
@@ -235,7 +245,7 @@ namespace WebArtWork.Hotel
 			foreach (var room in State.Rooms)
 			{
 				var number = Day * 1000 + room.Number;
-				if (Day <= 3 || room.Broken != null || Luck(number, 140) >= chance) continue;
+				if (Day <= 3 || room.Broken != null || WasChecked(room) || Luck(number, 140) >= chance) continue;
 				room.Broken = BreakIds.All[(int)(Luck(number, 141) * BreakIds.All.Length)];
 				room.RepairLeft = Ticks(RepairMinutes);
 				listener?.Broke(room);
@@ -247,7 +257,7 @@ namespace WebArtWork.Hotel
 			var worker = Skill(RoleIds.Maintenance);
 			foreach (var room in State.Rooms)
 			{
-				if (room.Broken == null) continue;
+				if (room.Broken == null || room.Number == _myRepair) continue;
 				if (room.MasterAt > 0)
 				{
 					if (State.Tick < room.MasterAt) continue;
@@ -266,11 +276,16 @@ namespace WebArtWork.Hotel
 					worker = 0;
 					if (room.RepairLeft > 0) continue;
 				}
-				room.Broken = null;
-				room.RepairLeft = 0;
-				room.MasterAt = 0;
-				listener?.Repaired(room);
+				Repaired(room, listener);
 			}
+		}
+
+		static void Repaired(Room room, IHotelListener listener)
+		{
+			room.Broken = null;
+			room.RepairLeft = 0;
+			room.MasterAt = 0;
+			listener?.Repaired(room);
 		}
 	}
 }

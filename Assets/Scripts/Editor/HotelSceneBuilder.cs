@@ -51,6 +51,7 @@ namespace WebArtWork.Hotel.EditorTools
 			game.DayLight.Sun = sun;
 			game.DayLight.Camera = lens;
 			StreetBuilder.Look("GameLook");
+			game.Play = Play(root, game, lens);
 
 			var screens = root.AddComponent<GameScreens>();
 			screens.Game = game;
