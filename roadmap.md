@@ -14,4 +14,4 @@ One phase is one pull request. Tick it here when it is done.
 4. [ ] Goods: linen, soap and breakfast food with orders and suppliers (`3d-unity-stock`).
 5. [ ] Things that go wrong: theft, damage, somebody who does not pay, a journal of the program (`3d-unity-journal`).
 6. [ ] A place: centre, station, park, with its own demand and rent, and a season that shows outside.
-7. [ ] The website `hotel.webart.work`, and the first release.
+7. [ ] The first release, with download buttons on the website. The website itself is made (`docs/`).
