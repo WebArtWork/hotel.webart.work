@@ -112,6 +112,9 @@ namespace WebArtWork.Hotel.Tests
 			for (var day = 0; day < 40; day++)
 			{
 				foreach (var room in hotel.State.Rooms) hotel.FinishCheck(room, 1);
+				var broken = new Room { Number = 101, Broken = BreakIds.Tap };
+				Assert.IsFalse(hotel.FinishCheck(broken, 1), "A room that broke is not checked");
+				Assert.AreEqual(0, broken.CheckedDay);
 				hotel.Advance(Day);
 				Assert.IsTrue(hotel.State.Rooms.All(room => room.Broken == null));
 			}

@@ -248,7 +248,7 @@ namespace WebArtWork.Hotel
 				var number = Day * 1000 + room.Number;
 				if (Day <= 3 || room.Broken != null || WasChecked(room) || Luck(number, 140) >= chance) continue;
 				var what = BreakIds.All[(int)(Luck(number, 141) * BreakIds.All.Length)];
-				if (what == BreakIds.Lock && Owns(EquipmentIds.Locks) || what == BreakIds.Heating && Owns(EquipmentIds.Boiler) && Luck(number, 181) < 0.7) continue;
+				if (what == BreakIds.Lock && Owns(EquipmentIds.Locks) || what == BreakIds.Heating && Owns(EquipmentIds.Boiler) && Luck(number, 142) < 0.7) continue;
 				room.Broken = what;
 				room.RepairLeft = Ticks(RepairMinutes);
 				listener?.Broke(room);

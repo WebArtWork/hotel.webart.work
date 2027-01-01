@@ -651,6 +651,7 @@ namespace WebArtWork.Hotel
 			["The answer is online. The rating goes up a little."] = "Відповідь опубліковано. Рейтинг трохи росте.",
 			["The answer made it worse. The rating goes down a little."] = "Відповідь зробила гірше. Рейтинг трохи падає.",
 			["Room {0} has to be done again"] = "Номер {0} треба переробити",
+			["Room {0} broke while you looked at it: it needs a repair"] = "У номері {0} щось зламалося під час огляду: потрібен ремонт",
 			["Room {0} is clean"] = "Номер {0} чистий",
 			["Room {0} is ready for a guest who looks at details"] = "Номер {0} готовий для гостя, який помічає дрібниці",
 			["Breakfasts for the next morning: {0}"] = "Сніданків на наступний ранок: {0}",

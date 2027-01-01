@@ -241,9 +241,12 @@ namespace WebArtWork.Hotel
 
 		bool WasChecked(Room room) => room.CheckedDay > 0 && Day < room.CheckedDay + CheckedDays;
 
-		public void FinishCheck(Room room, double quality)
+		/// <returns>False when the inspection was poor, or something broke in the room while it was looked at.</returns>
+		public bool FinishCheck(Room room, double quality)
 		{
-			if (quality >= GoodEnough) room.CheckedDay = Day;
+			if (room.Broken != null || quality < GoodEnough) return false;
+			room.CheckedDay = Day;
+			return true;
 		}
 
 		// ---- Walks, books and posts: once a day each ----

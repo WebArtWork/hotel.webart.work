@@ -514,9 +514,10 @@ namespace WebArtWork.Hotel
 			}
 			else
 			{
-				good = quality >= Hotel.GoodEnough;
-				_hotel.FinishCheck(_room, quality);
-				text = good ? Say.It("Room {0} is checked: nothing breaks there for a week", _room.Number) : Say.It("Room {0} has to be done again", _room.Number);
+				good = _hotel.FinishCheck(_room, quality);
+				text = good ? Say.It("Room {0} is checked: nothing breaks there for a week", _room.Number)
+					: _room.Broken != null ? Say.It("Room {0} broke while you looked at it: it needs a repair", _room.Number)
+					: Say.It("Room {0} has to be done again", _room.Number);
 			}
 			if (_hotel.Learn(skill, quality)) Mastered.Add(skill);
 			Result?.Invoke(text, good);
