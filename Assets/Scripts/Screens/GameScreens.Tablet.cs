@@ -503,15 +503,15 @@ namespace WebArtWork.Hotel
 		string _hireRole = RoleIds.Housekeeper;
 
 		/// <summary>The name of an app of another program, what the program is, and the way to its real site.</summary>
-		void HeadOf(RectTransform page, GameSoftware software, string title)
+		void HeadOf(RectTransform page, GameSoftware software, string title, string about = null)
 		{
-			Head(page, title, Say.It(software.About));
+			Head(page, title, Say.It(about ?? software.About));
 			_kit.Button(page, "Open the site", 968, 22, 204, 50, UiKit.Look.Quiet, () => Application.OpenURL(software.Site), 20).name = "Site";
 		}
 
 		void Staff(RectTransform page)
 		{
-			HeadOf(page, SoftwareLibrary.Hiring, Apps.Staff);
+			HeadOf(page, SoftwareLibrary.Hiring, Apps.Staff, "Who works here, and what guests write about them.");
 			_kit.Raw(page, Say.It("People: {0}", Hotel.State.Team.Count), Pad + 6, 118, 500, 44, 24, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
 			_kit.Button(page, "Find people", 912, 112, 260, 54, UiKit.Look.Primary, () => OpenApp(Apps.Jobs), 23).name = "FindPeople";
 			People(page);
