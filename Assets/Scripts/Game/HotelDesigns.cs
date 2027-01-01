@@ -136,6 +136,8 @@ namespace WebArtWork.Hotel
 			}
 			_shown = id;
 			for (var floor = 0; floor < floors.Count; floor++) TakeAway(floor, plans[floor]);
+			// Where people stood and walked was in the walls before.
+			_game.People.Clear();
 			return null;
 		}
 
@@ -262,6 +264,7 @@ namespace WebArtWork.Hotel
 
 		void Remove()
 		{
+			if (_shown != null && _game.People != null) _game.People.Clear();
 			Drop(_rooms, null);
 			Array.Clear(_rooms, 0, _rooms.Length);
 			Array.Clear(HotelPlan.Designs, 0, HotelPlan.Designs.Length);

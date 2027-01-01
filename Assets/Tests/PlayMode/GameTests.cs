@@ -21,12 +21,14 @@ namespace WebArtWork.Hotel.Tests
 		const long Day = 720_000;
 		string _folder;
 		long _now;
+		float _scale;
 		HotelGame _game;
 		GameScreens _screens;
 
 		[UnitySetUp]
 		public IEnumerator SetUp()
 		{
+			_scale = Time.timeScale;
 			_folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 			// 1 March 2027, noon.
 			_now = 1_803_902_400_000;
@@ -51,7 +53,7 @@ namespace WebArtWork.Hotel.Tests
 			HotelGame.SaveDirectory = null;
 			HotelGame.Now = () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 			HotelDesigns.Ask = null;
-			Time.timeScale = 1f;
+			Time.timeScale = _scale;
 			if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
 		}
 
@@ -331,6 +333,8 @@ namespace WebArtWork.Hotel.Tests
 			yield return Grown(1);
 			_screens.OpenApp(Apps.Designs);
 			yield return null;
+			var shell = _game.Building.Inside.transform.Find("Blocks").GetComponentsInChildren<BoxCollider>(true).Where(box => box.name == "Shell").ToList();
+			Assert.IsNotEmpty(shell);
 			Assert.IsTrue(_game.Do(_ => _game.Designs.Use("https://example.com/?project=00000000000000000000000000000004")));
 			for (var i = 0; i < 300 && !_game.Designs.IsShown(1) && _game.Designs.Problem == null; i++) yield return null;
 			Assert.IsNull(_game.Designs.Problem);
@@ -351,7 +355,7 @@ namespace WebArtWork.Hotel.Tests
 			var door = HotelPlan.Street(true).Out[1];
 			var outside = HotelPlan.Way(HotelPlan.InRoom(205, 0f, 0f, 0f), HotelPlan.Street(true));
 			Assert.IsTrue(outside.Any(point => Vector3.Distance(point, door) < 0.5f), "A guest leaves through the front door");
-			Assert.IsTrue(_game.Building.Inside.transform.Find("Blocks").GetComponentsInChildren<BoxCollider>(true).Where(box => box.name == "Shell").All(box => box.enabled), "The floors and the stair hold");
+			Assert.IsTrue(shell.All(box => box != null && box.enabled), "The floors and the stair hold");
 			_screens.OpenApp(null);
 			for (var floor = 0; floor < HotelPlan.Floors; floor++)
 			{

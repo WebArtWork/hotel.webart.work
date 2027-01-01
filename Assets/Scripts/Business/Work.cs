@@ -103,7 +103,8 @@ namespace WebArtWork.Hotel
 				{
 					s.AtDesk = 0;
 					if (booking.Stage == Stage.Leaving) CheckOut(booking, listener);
-					else CheckIn(booking, listener);
+					// Somebody may have moved into the room by hand in the meantime: then the guest stays in the line.
+					else if (CanMoveIn(booking)) CheckIn(booking, listener);
 				}
 			}
 			// Nobody gets angry while they are served.

@@ -80,12 +80,12 @@ namespace WebArtWork.Hotel
 			Book(number, channel, Catalog.GuestNames[(int)(Luck(number, 106) * Catalog.GuestNames.Length)], room, from, nights, people, listener);
 		}
 
-		Booking Book(long number, string channel, string name, int room, long from, int nights, int people, IHotelListener listener)
+		Booking Book(long number, string channel, string name, int room, long from, int nights, int people, IHotelListener listener, double quote = 0)
 		{
 			var booking = new Booking
 			{
 				Id = ++State.LastBooking, Name = name, Room = room, Channel = channel, People = people, From = from, Nights = nights,
-				Price = TotalOf(room, from, nights),
+				Price = quote > 0 ? quote : TotalOf(room, from, nights),
 			};
 			var arrives = channel == ChannelIds.Street ? State.Tick + 1 : Clock.TickOn(from, 14) + (long)(Math.Pow(Luck(number, 107), 1.3) * Clock.HourTicks * 10);
 			booking.ArriveAt = Math.Max(arrives, State.Tick + Ticks(60));

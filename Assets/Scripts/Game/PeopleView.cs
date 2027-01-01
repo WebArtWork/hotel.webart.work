@@ -79,6 +79,7 @@ namespace WebArtWork.Hotel
 			_parties.Clear();
 			foreach (var actor in _staff.Values) Destroy(actor.Person.gameObject);
 			_staff.Clear();
+			_tags.Clear();
 		}
 
 		public void Show()

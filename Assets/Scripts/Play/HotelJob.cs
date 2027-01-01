@@ -239,7 +239,7 @@ namespace WebArtWork.Hotel
 				Question(talk, 0, "Answer the request", "A friendly no is remembered too.", app, name, wish, Say.It("Another date keeps the guest"), Translated("We are full then. May I offer you other dates?", "Full.", "Come anyway, we will find something."));
 				return true;
 			}
-			var total = _hotel.TotalOf(request.Room, request.From, request.Nights);
+			var total = request.Quote = _hotel.TotalOf(request.Room, request.From, request.Nights);
 			var night = Math.Round(total / request.Nights);
 			var nights = new List<string>();
 			for (var i = 0; i < request.Nights; i++) nights.Add(UiKit.Money(_hotel.PriceOf(request.Room, request.From + i)));

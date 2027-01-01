@@ -26,6 +26,8 @@ namespace WebArtWork.Hotel
 		public int Nights, People;
 		/// <summary>A room that fits; 0 when none is free.</summary>
 		public int Room;
+		/// <summary>The price for all nights that the guest was told; 0 before anybody said one.</summary>
+		public double Quote;
 	}
 
 	/// <summary>
@@ -130,8 +132,8 @@ namespace WebArtWork.Hotel
 			State.HandRequests++;
 			State.HandToday = RequestsToday + 1;
 			State.HandDay = Day;
-			if (request.Room == 0 || quality < GoodEnough || !IsFree(request.Room, request.From, request.Nights)) return null;
-			return Book(request.Number, request.Channel, request.Name, request.Room, request.From, request.Nights, request.People, listener);
+			if (request.Room == 0 || request.From < Day || quality < GoodEnough || !IsFree(request.Room, request.From, request.Nights)) return null;
+			return Book(request.Number, request.Channel, request.Name, request.Room, request.From, request.Nights, request.People, listener, request.Quote);
 		}
 
 		/// <summary>The oldest complaint that nobody has answered.</summary>
