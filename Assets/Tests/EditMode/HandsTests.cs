@@ -174,9 +174,8 @@ namespace WebArtWork.Hotel.Tests
 			{
 				if (j.Skill != null) kinds.Add(j.Skill.Id);
 				if (j.Step.Kind == StepKind.Ask) CollectionAssert.AllItemsAreUnique(j.Step.Question.Options);
-				// Every place can be found, also in a room with an interior from VRoom.
+				// Every place can be found.
 				WorkPlaces.Of(j.Step.Spot, j.Step.Index);
-				if (j.Step.Index > 9) WorkPlaces.Of(j.Step.Spot, j.Step.Index, true);
 			});
 			TestContext.WriteLine(role + ": " + job.Done + " tasks, " + string.Join(", ", kinds));
 			Assert.Greater(job.Done, 2);

@@ -74,7 +74,7 @@ namespace WebArtWork.Hotel
 		bool _held;
 		JobStep _idleStep;
 
-		WorkPlace PlaceOf(JobStep step) => WorkPlaces.Of(step.Spot, step.Index, Game.Hotel.RoomOf(step.Index)?.Design != null);
+		WorkPlace PlaceOf(JobStep step) => WorkPlaces.Of(step.Spot, step.Index);
 
 		public void Begin(string roleId)
 		{
@@ -110,7 +110,7 @@ namespace WebArtWork.Hotel
 				case RoleIds.Accountant:
 				case RoleIds.Marketing: return WorkPlaces.Of(Place.Office);
 				// The owner comes in from the street and sees the desk.
-				default: return new WorkPlace(Place.Guest, 0, HotelPlan.DeskAt + Vector3.up * 1.2f, new Vector3(2.4f, 0f, -3.6f));
+				default: return new WorkPlace(Place.Guest, 0, HotelPlan.DeskAt + Vector3.up * 1.2f, HotelPlan.Free(new Vector3(2.4f, 0f, -3.6f)));
 			}
 		}
 

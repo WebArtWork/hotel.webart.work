@@ -383,11 +383,8 @@ namespace WebArtWork.Hotel
 			["VRoom"] = "VRoom",
 			["Interiors in 3D"] = "Інтер’єри у 3D",
 			["Draw a room, choose furniture and see it in 3D."] = "Намалюйте кімнату, оберіть меблі й побачте все у 3D.",
-			["Draw this room in VRoom and paste the link of the project here. It may be up to {0} by {1} metres and needs a door."] = "Намалюйте цей номер у VRoom і вставте сюди посилання на проєкт. Розмір до {0} на {1} м, потрібні двері.",
 			["Link or id of the project"] = "Посилання або id проєкту",
 			["Use this design"] = "Взяти цей дизайн",
-			["Usual furniture"] = "Звичайні меблі",
-			["Now: the usual furniture"] = "Зараз: звичайні меблі",
 			["Now: your design from VRoom"] = "Зараз: ваш дизайн із VRoom",
 			["The design is loading"] = "Дизайн завантажується",
 			["Look at the room"] = "Подивитися на номер",
@@ -398,7 +395,6 @@ namespace WebArtWork.Hotel
 			["VRoom does not answer. Check the internet and try again."] = "VRoom не відповідає. Перевірте інтернет і спробуйте ще раз.",
 			["There is no room in this project yet"] = "У цьому проєкті ще немає кімнати",
 			["The room needs a door in an outside wall"] = "Кімнаті потрібні двері в зовнішній стіні",
-			["This design is bigger than the room"] = "Цей дизайн більший за номер",
 
 			// ---- Plans of Hotel Upwork ----
 			["The whole hotel in one simple system"] = "Увесь готель в одній простій системі",
@@ -668,8 +664,6 @@ namespace WebArtWork.Hotel
 			["Our people"] = "Наші люди",
 			["Room designs"] = "Інтер’єри",
 			["Find people"] = "Знайти людей",
-			["Design this room in VRoom"] = "Оформити номер у VRoom",
-			["Your design"] = "Ваш дизайн",
 			["Go to the rooms"] = "До номерів",
 			["{0} m"] = "{0} м",
 			["Does everything that waits: desk, rooms, repairs, breakfast, requests"] = "Робить усе, що чекає: стійка, номери, ремонт, сніданок, заявки",
@@ -739,6 +733,28 @@ namespace WebArtWork.Hotel
 			["Liubov"] = "Любов", ["Kyrylo"] = "Кирило", ["Marta"] = "Марта", ["Lev"] = "Лев", ["Myroslava"] = "Мирослава", ["Lukian"] = "Лук’ян", ["Nina"] = "Ніна", ["Mykola"] = "Микола",
 			["Olha"] = "Ольга", ["Matvii"] = "Матвій", ["Polina"] = "Поліна", ["Oleh"] = "Олег", ["Ruslana"] = "Руслана", ["Pavlo"] = "Павло", ["Svitlana"] = "Світлана", ["Rostyslav"] = "Ростислав",
 			["Tamara"] = "Тамара", ["Semen"] = "Семен", ["Uliana"] = "Уляна", ["Stepan"] = "Степан",
+
+			// ---- VRoom floors and the team panel ----
+			["Design the hotel in VRoom"] = "Оформити готель у VRoom",
+			["Now: the walls of the hotel"] = "Зараз: стіни готелю",
+			["Floor {0}"] = "Поверх {0}",
+			["Entrance, reception, kitchen and three bedrooms."] = "Вхід, рецепція, кухня і три номери.",
+			["Seven bedrooms and a corridor."] = "Сім номерів і коридор.",
+			["Usual walls"] = "Звичайні стіни",
+			["Look at the floor"] = "Подивитися на поверх",
+			["How to draw a floor"] = "Як намалювати поверх",
+			["One project for one floor, up to 18 by 11.5 metres.\nEvery bedroom has its own walls, a door and a bed.\nThe first floor has a front door, and a reception desk, a stove and tables.\nKeep the back right corner free: the stair stands there."] = "Один проєкт на один поверх, до 18 на 11,5 м.\nКожен номер має свої стіни, двері та ліжко.\nНа першому поверсі є вхідні двері, рецепція, плита і столи.\nЗалиште вільним дальній правий кут: там сходи.",
+			["This design is bigger than the hotel"] = "Цей дизайн більший за готель",
+			["The first floor needs three rooms with a bed, each with its own walls"] = "Першому поверху потрібні три кімнати з ліжком, кожна зі своїми стінами",
+			["The second floor needs seven rooms with a bed, each with its own walls"] = "Другому поверху потрібні сім кімнат із ліжком, кожна зі своїми стінами",
+			["A room with a bed cannot be reached: check its door"] = "До кімнати з ліжком не дійти: перевірте її двері",
+			["Three shifts a day. Tap to change."] = "Три зміни на день. Торкніться, щоб змінити.",
+			["People who look for work now. Hire them from the list."] = "Люди, які зараз шукають роботу. Наймайте зі списку.",
+			["While a place is empty, you do that work yourself."] = "Поки місце порожнє, цю роботу робите ви самі.",
+			["Skill {0}%"] = "Навичка {0}%",
+			["{0} of {1}"] = "{0} з {1}",
+			["Find people on {0}"] = "Знайти людей на {0}",
+			["People"] = "Люди",
 		};
 	}
 }

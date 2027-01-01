@@ -8,7 +8,7 @@ using ITKamianets.Engine.Work;
 namespace WebArtWork.Hotel
 {
 	/// <summary>What the player holds.</summary>
-	public enum Item { None, Key, Linen, Cloth, Vacuum, Pan, Dish, Tools }
+	public enum Item { None, Key, Linen, Cloth, Vacuum, Pan, Dish, Tools, Phone }
 
 	public sealed class JobStep : WorkStep<Place>
 	{
@@ -438,7 +438,7 @@ namespace WebArtWork.Hotel
 			if (!_hotel.CanPost) return false;
 			Skill = Skills.Post;
 			Do(StepKind.Do, Place.Office, 0, "Look what guests wrote", "What they praise is what you tell others about.");
-			Do(StepKind.Do, Place.Buffet, 0, "Take a photo of the breakfast", "From above, by the window, without the dirty plates.");
+			Do(StepKind.Do, Place.Buffet, 0, "Take a photo of the breakfast", "From above, by the window, without the dirty plates.", Item.Phone);
 			var (question, right, wrong, worse, why) = Pick(Posts);
 			Question(Place.Office, 0, "Write the post", "Short, true and with a way to book.", true, Say.It("Post"), Say.It(question), Say.It(why), Translated(right, wrong, worse));
 			Do(StepKind.Wait, Place.Office, 0, "Publish the post", "One more look for mistakes, then publish it.", Item.None, Card);

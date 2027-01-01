@@ -36,7 +36,7 @@ namespace WebArtWork.Hotel
 
 		/// <summary>The app whose colours and program a panel of the bar has.</summary>
 		string PanelApp =>
-			Section == Section.Team ? _team == WeekTab ? Apps.Team : Apps.Jobs :
+			Section == Section.Team ? Apps.Jobs :
 			Section == Section.Interior && _interior == RoomsTab ? Apps.Designs : Apps.Overview;
 
 		/// <summary>A button on a page leads to another page: on the tablet to its app, in a panel to its tab.</summary>
@@ -64,10 +64,16 @@ namespace WebArtWork.Hotel
 				return;
 			}
 			var section = Section;
-			var tabs = section == Section.Team ? new[] { (FindTab, SoftwareLibrary.Hiring.Name), (PeopleTab, "Our team"), (WeekTab, "Week") }
-				: section == Section.Crm ? new[] { (HotelTab, "Hotel"), (PlansTab, SoftwareLibrary.Hotel.Name), (UsesTab, "In your hotel") }
+			if (section == Section.Team)
+			{
+				if (_pageOf != "team." + _team) _page = 0;
+				_pageOf = "team." + _team;
+				TeamPanel();
+				return;
+			}
+			var tabs = section == Section.Crm ? new[] { (HotelTab, "Hotel"), (PlansTab, SoftwareLibrary.Hotel.Name), (UsesTab, "In your hotel") }
 				: new[] { (RoomsTab, SoftwareLibrary.Interiors.Name), (StylesTab, "Interior"), (PlaceTab, "Place"), (EquipmentTab, "Equipment") };
-			var open = section == Section.Team ? _team : section == Section.Crm ? _crm : _interior;
+			var open = section == Section.Crm ? _crm : _interior;
 			var key = section + "." + open;
 			if (_pageOf != key) _page = 0;
 			_pageOf = key;
@@ -83,8 +89,7 @@ namespace WebArtWork.Hotel
 					var (id, name) = tabs[i];
 					_kit.Button(_panel, name, 12 + i * (width + 12f), 12, width, 60, id == open ? UiKit.Look.Primary : UiKit.Look.Quiet, () =>
 					{
-						if (section == Section.Team) _team = id;
-						else if (section == Section.Crm) _crm = id;
+						if (section == Section.Crm) _crm = id;
 						else _interior = id;
 						Rebuild();
 					}, 27).name = "Part " + id;
@@ -93,12 +98,6 @@ namespace WebArtWork.Hotel
 				var page = _kit.Card("Page", _panel, 0, 82, Wide, High, CrmLook.Back, 0.1f);
 				switch (open)
 				{
-					case FindTab: Jobs(page); break;
-					case PeopleTab: Staff(page); break;
-					case WeekTab:
-						Head(page, "Week", Say.It("People: {0}", Hotel.State.Team.Count));
-						Week(page);
-						break;
 					case HotelTab: YourHotel(page); break;
 					case PlansTab: Plans(page); break;
 					case UsesTab: Uses(page); break;

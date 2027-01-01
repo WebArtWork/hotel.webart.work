@@ -80,22 +80,22 @@ namespace WebArtWork.Hotel
 
 		void WorkList()
 		{
-			const float row = 112f;
+			const float row = 84f;
 			var roles = new List<(string Id, string Name, string Duties)> { (RoleIds.Owner, "Owner", "Does everything that waits: desk, rooms, repairs, breakfast, requests") };
 			foreach (var role in Catalog.Roles) roles.Add((role.Id, role.Name, role.Duties));
-			_panel = Anchor(_kit.Card("Panel", _safe, 0, 0, 1120, 176 + roles.Count * row, UiKit.Colours.Cream), new Vector2(0.5f, 0.5f), new Vector2(0f, 24f));
+			_panel = Anchor(_kit.Card("Panel", _safe, 0, 0, 1120, 176 + roles.Count * row, UiKit.Colours.Cream), new Vector2(0.5f, 0.5f), new Vector2(0f, 44f));
 			_kit.Text(_panel, "Work in the hotel", 32, 14, 760, 50, 38, UiKit.Colours.Brand, TextAnchor.MiddleLeft, true, false);
 			_kit.Text(_panel, "Choose a role and do its work yourself. The team goes on with the rest.", 32, 62, 1000, 36, 23, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
 			var y = 108f;
 			foreach (var (id, name, duties) in roles)
 			{
-				var card = _kit.Card("Work", _panel, 24, y, 1072, row - 10f, Color.white);
-				HandDevice.Dot("Mark", card, 18, 21, 60, id == RoleIds.Owner ? UiKit.Colours.Brand : id == RoleIds.Cook ? CrmTheme.Hex(0xB98343) : PeopleView.Uniforms[id]);
-				_kit.Raw(card, Say.It(name).Substring(0, 1), 18, 21, 60, 60, 30, Color.white, TextAnchor.MiddleCenter, true, false);
-				_kit.Text(card, name, 98, 12, 420, 40, 27, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-				_kit.Text(card, duties, 98, 52, 720, 34, 21, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
-				_kit.Raw(card, Say.It(RoleDevices.HasTablet(id) ? "Tablet" : "Phone"), 640, 12, 180, 40, 20, UiKit.Colours.Muted, TextAnchor.MiddleRight, false, false);
-				_kit.Button(card, "Begin", 850, 18, 204, 66, id == RoleIds.Owner ? UiKit.Look.Primary : UiKit.Look.Quiet, () => Game.Work(id), 26).name = "Begin " + id;
+				var card = _kit.Card("Work", _panel, 24, y, 1072, row - 8f, Color.white);
+				HandDevice.Dot("Mark", card, 18, 8, 60, id == RoleIds.Owner ? UiKit.Colours.Brand : id == RoleIds.Cook ? CrmTheme.Hex(0xB98343) : PeopleView.Uniforms[id]);
+				_kit.Raw(card, Say.It(name).Substring(0, 1), 18, 8, 60, 60, 30, Color.white, TextAnchor.MiddleCenter, true, false);
+				_kit.Text(card, name, 98, 3, 420, 38, 27, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
+				_kit.Text(card, duties, 98, 40, 720, 32, 21, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
+				_kit.Raw(card, Say.It(RoleDevices.HasTablet(id) ? "Tablet" : "Phone"), 640, 3, 180, 38, 20, UiKit.Colours.Muted, TextAnchor.MiddleRight, false, false);
+				_kit.Button(card, "Begin", 850, 7, 204, 62, id == RoleIds.Owner ? UiKit.Look.Primary : UiKit.Look.Quiet, () => Game.Work(id), 26).name = "Begin " + id;
 				y += row;
 			}
 			_kit.Button(_panel, "Close", 420, y + 2, 280, 52, UiKit.Look.Accent, () => OpenWork(false), 24).name = "Close";

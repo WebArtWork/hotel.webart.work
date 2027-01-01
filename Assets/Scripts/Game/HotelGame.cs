@@ -36,7 +36,7 @@ namespace WebArtWork.Hotel
 
 		public Hotel Hotel { get; private set; }
 		public PeopleView People { get; private set; }
-		public RoomDesigns Designs { get; private set; }
+		public HotelDesigns Designs { get; private set; }
 
 		/// <summary>Something was decided: the screens draw themselves again.</summary>
 		public event Action Changed;
@@ -62,7 +62,7 @@ namespace WebArtWork.Hotel
 			Hotel = new Hotel(state);
 			People = new GameObject("People").AddComponent<PeopleView>();
 			People.Begin(this);
-			Designs = gameObject.AddComponent<RoomDesigns>();
+			Designs = gameObject.AddComponent<HotelDesigns>();
 			Designs.Begin(this);
 			Designs.Changed += () => Changed?.Invoke();
 			DayLight.Use(Lamps);

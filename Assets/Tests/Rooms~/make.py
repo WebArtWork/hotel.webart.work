@@ -61,6 +61,9 @@ MODELS = {
     "bed": [(0, 0, 0, 1.6, 0.4, 2.0, WOOD), (0, 0.4, 0, 1.55, 0.15, 1.95, CREAM), (0, 0.55, 0.35, 1.56, 0.04, 1.25, GREEN), (0, 0, -1.02, 1.7, 1.1, 0.06, WOOD)],
     "wardrobe": [(0, 0, 0, 1.0, 2.0, 0.55, WOOD), (0, 0.05, 0.28, 0.02, 1.9, 0.02, DARK)],
     "desk": [(0, 0.71, 0, 1.2, 0.04, 0.6, WOOD), (-0.55, 0, 0, 0.05, 0.71, 0.55, WOOD), (0.55, 0, 0, 0.05, 0.71, 0.55, WOOD)],
+    "reception": [(0, 0, 0, 2.4, 1.05, 0.6, WOOD), (0, 1.05, 0, 2.5, 0.05, 0.7, DARK)],
+    "stove": [(0, 0, 0, 0.9, 0.9, 0.65, STEEL), (0, 0.9, 0, 0.9, 0.04, 0.65, DARK)],
+    "table": [(0, 0.72, 0, 0.8, 0.04, 0.8, WOOD), (0, 0, 0, 0.08, 0.72, 0.08, DARK)],
     "plant": [(0, 0, 0, 0.35, 0.35, 0.35, WOOD), (0, 0.35, 0, 0.5, 0.7, 0.5, GREEN)],
 }
 
@@ -155,5 +158,37 @@ def catalog():
 for title, boxes in MODELS.items():
     glb(title, boxes)
 bedroom("room", "0" * 31 + "1", 4.2)
-bedroom("hall", "0" * 31 + "2", 9.0)
+bedroom("big", "0" * 31 + "2", 20.0)
+
+
+def floor(name, project, ground):
+    """A whole floor of the hotel: bedrooms behind inner walls, each with its door and its bed."""
+    room = Room(project, "Поверх", 18.0, 11.5, 0, finFloor="f-lam-oak", finWall="w-p-milk")
+    back = [(0.0, 4.5), (4.5, 9.0), (9.0, 13.5)]
+    for left, right in back:
+        room.inner(left, 7.0, right, 7.0, [(1.0, 0.9)])
+        room.piece("bed", left + 2.9, 10.2, 180)
+        room.piece("wardrobe", left + 0.7, 11.0, 180)
+    for u in (4.5, 9.0, 13.5):
+        room.inner(u, 7.0, u, 11.5)
+    if ground:
+        room.opening(0, 11.6, 1.4, height=2.3)
+        room.piece("reception", 7.4, 4.4, 180)
+        room.piece("stove", 2.5, 4.6, 180)
+        for u, v in ((13.5, 1.8), (16.0, 1.8), (13.5, 3.6)):
+            room.piece("table", u, v, 0)
+        room.piece("plant", 0.5, 0.5, 0)
+    else:
+        for i in range(4):
+            left = i * 4.5
+            room.inner(left, 4.5, left + 4.5, 4.5, [(1.0, 0.9)])
+            room.piece("bed", left + 2.9, 1.3, 0)
+            room.piece("desk", left + 2.9, 3.9, 180)
+        for u in (4.5, 9.0, 13.5):
+            room.inner(u, 0.0, u, 4.5)
+    room.save(name)
+
+
+floor("floor1", "0" * 31 + "3", True)
+floor("floor2", "0" * 31 + "4", False)
 catalog()

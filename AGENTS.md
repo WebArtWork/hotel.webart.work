@@ -1,6 +1,6 @@
 # Hotel Business Simulator: agent guide
 
-A business simulator for one person by Web Art Work on the **IT Kamianets 3D Engine**, Unity **6000.7**. The player owns a small hotel with ten rooms, hires the roles EduDB lists for it (https://edudb.webart.work/business/hotel), runs it with Hotel Upwork (https://hotelup.work) and furnishes rooms with VRoom. Time goes on while the game is closed.
+A business simulator for one person by Web Art Work on the **IT Kamianets 3D Engine**, Unity **6000.7**. The player owns a small hotel with ten rooms, hires the roles EduDB lists for it (https://edudb.webart.work/business/hotel), runs it with Hotel Upwork (https://hotelup.work) and designs the floors with VRoom. Time goes on while the game is closed.
 
 It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/packages.md before adding an engine package, and [roadmap.md](roadmap.md) before building something new.
 
@@ -11,7 +11,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 | `Assets/Scripts/GameInfo.cs` | Name, version, ids and addresses |
 | `Assets/Scripts/Business/` | The rules, plain C# without Unity. `Catalog` has every number that is not a law, `HotelState` is the save, `Hotel` moves it: `Bookings.cs` who comes and what they say, `Work.cs` desk, cleaning and repairs, `Hands.cs` what the user does with their own hands, `Team.cs` hiring, the week and the plan of the program, `Property.cs` the place, the style, the equipment and power cuts |
 | `Assets/Scripts/Software/` | The real products: Hotel Upwork, EduDB, VRoom, one folder each with its logo. `SoftwareLibrary` is the list |
-| `Assets/Scripts/Game/` | `HotelGame`, the root: real time, save, decisions. `HotelPlan` has the places and ways of the building, `HotelBuilding` shows rooms and floors, `PeopleView` guests and team, `RoomDesigns` rooms from VRoom |
+| `Assets/Scripts/Game/` | `HotelGame`, the root: real time, save, decisions. `HotelPlan` has the places and ways of the building, `HotelBuilding` shows rooms and floors, `PeopleView` guests and team, `HotelDesigns` and `FloorPlan` floors from VRoom ([VROOM.md](VROOM.md)) |
 | `Assets/Scripts/Play/` | Working in a role in first person: `HotelJob` the tasks and questions of every role, `WorkPlaces` where they are done, `RolePlay` the body and the eyes, `AutoWorker` does the work in tests |
 | `Assets/Scripts/Screens/` | The bar with its panels (`GameScreens.Panels.cs`) and the tablet with its apps, on `3d-unity-simui` |
 | `Assets/Scripts/Texts/` | Sentences for ids, and the Ukrainian texts. The English text in the code is the key |
@@ -39,7 +39,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 - **Whoever works in a role is an extra pair of hands.** The team and the owner go on by the rules. What is in the hands (`TakeGuest`, `TakeDirtyRoom`, ...) is skipped by the rules, is not saved, and goes back with `HandsOff`.
 - Owner and booking manager have a tablet, the other roles a phone (`RoleDevices`).
 - A new task needs its place in `WorkPlaces`, both languages, and passes `RoleTests`, which walks to every place on foot and checks that the guest is really seen.
-- **A room of VRoom** needs a door and has to fit into the room of the hotel (`HotelPlan.RoomRect`). It is turned with its door to the corridor. Loading it again does the same as the first time.
+- **A floor of VRoom** is one project ([VROOM.md](VROOM.md)). Where `HotelPlan.Designs` has a plan, rooms, spots and ways come from it; ask `HotelPlan`, never the numbers of the usual building. What a design lacks goes to free floor, and a design that does not do keeps the usual walls.
 - What another simulator would need too goes into a package, without words, prices or places of the hotel. Packages are pinned to tags in `Packages/manifest.json`; a change to one is a pull request in its own repository.
 - Read input only through `3d-unity-input`.
 - **It is a simulator, not a game** (owner, 2026-12-31). No text that people see says game, play or player, in Ukrainian гра, грати, гравець: say simulator, begin, work, user (симулятор, почати, працювати, користувач). Names in the code stay.

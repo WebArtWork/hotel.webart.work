@@ -304,6 +304,15 @@ namespace WebArtWork.Hotel.EditorTools
 			Box(wrench, "Handle", 0f, -0.06f, 0f, 0.035f, 0.24f, 0.016f, CrmTheme.Hex(0xB9BEC4), 0.006f);
 			foreach (var x in new[] { -0.028f, 0.028f }) Box(wrench, "Jaw", x, 0.17f, 0f, 0.028f, 0.07f, 0.018f, CrmTheme.Hex(0xB9BEC4), 0.006f);
 
+			// Held upright in front of the eyes, the screen towards the one who takes the picture.
+			var phone = Held(Item.Phone);
+			var set = ShapeKit.Group(phone, "Phone", new Vector3(-0.09f, 0.07f, 0f));
+			Box(set, "Body", 0f, 0f, 0f, 0.27f, 0.15f, 0.016f, Ink, 0.007f);
+			Box(set, "Screen", -0.008f, 0.01f, -0.01f, 0.232f, 0.13f, 0.004f, CrmTheme.Hex(0xE9E2D6), 0.002f);
+			Box(set, "Buffet", -0.008f, 0.01f, -0.013f, 0.232f, 0.045f, 0.002f, Walnut, 0.001f);
+			foreach (var (x, colour) in new[] { (-0.07f, 0xF0C24B), (-0.008f, 0xC2452F), (0.055f, 0x5FA777) }) ShapeKit.Ball(set, "Food", new Vector3(x, 0.033f, -0.016f), new Vector3(0.045f, 0.022f, 0.004f), CrmTheme.Hex(colour));
+			ShapeKit.Ball(set, "Shutter", new Vector3(0.121f, 0.075f, -0.011f), new Vector3(0.018f, 0.018f, 0.004f), Color.white);
+
 			foreach (var held in items)
 			{
 				if (held == null) continue;

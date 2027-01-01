@@ -22,8 +22,6 @@ namespace WebArtWork.Hotel
 		public double RepairLeft;
 		/// <summary>A master from outside comes on this tick; 0 when none was called.</summary>
 		public long MasterAt;
-		/// <summary>The id of a VRoom project that furnishes this room; null for the furniture of the game.</summary>
-		public string Design;
 
 		/// <summary>Somebody looked after the details: the next guest finds the room worth its price.</summary>
 		public bool Care;
@@ -35,7 +33,6 @@ namespace WebArtWork.Hotel
 		public bool ShouldSerializeWorkLeft() => WorkLeft != 0;
 		public bool ShouldSerializeBroken() => Broken != null;
 		public bool ShouldSerializeRepairLeft() => RepairLeft != 0;
-		public bool ShouldSerializeDesign() => Design != null;
 		public bool ShouldSerializeMasterAt() => MasterAt != 0;
 	}
 
@@ -188,6 +185,8 @@ namespace WebArtWork.Hotel
 		public List<string> OwnedStyles = new List<string>();
 		public List<string> Equipment = new List<string>();
 		public bool PowerCuts = true;
+		/// <summary>The VRoom projects the two floors are built like; null for the walls of the hotel.</summary>
+		public string Floor1Design, Floor2Design;
 		/// <summary>The last day somebody did by hand a walk, the books or a post.</summary>
 		public long WalkDay, BooksDay, PostDay;
 

@@ -26,8 +26,62 @@ namespace WebArtWork.Hotel
 		/// <summary>The side of the corridor wall where the cart with linen stands, and the cupboard with tools at the stair.</summary>
 		public static readonly Vector3 CartAt = new Vector3(3.4f, 0f, 1.68f), ToolsAt = new Vector3(4.85f, 0f, 3.6f), KeysAt = new Vector3(-0.8f, 0.86f, 1.9f), StoveAt = new Vector3(-4.55f, 0.98f, -0.95f);
 
-		/// <param name="designed">The room has an interior from VRoom: nobody knows where its bed stands, so everything is done from the door.</param>
-		public static WorkPlace Of(Place id, int index = 0, bool designed = false)
+		/// <summary>The place, moved to where the design of its floor has such a piece, or else to free floor.</summary>
+		public static WorkPlace Of(Place id, int index = 0)
+		{
+			var usual = Usual(id, index);
+			var floor = usual.FloorOf;
+			if (!(HotelPlan.Designs[floor] is FloorPlan design)) return usual;
+			var room = usual.Index > 100 ? (Rect?)HotelPlan.RoomRect(usual.Index) : null;
+			var kind = KindOf(id);
+			var found = kind == Thing.Decoration ? null : design.Find(kind, room);
+			var height = floor * HotelPlan.FloorHeight;
+			if (found != null && found.Count > 0)
+			{
+				var (at, front, size, top) = found[0];
+				var depth = Mathf.Abs(front.x) > 0.7f ? size.x : size.y;
+				// Guests stand before a reception desk, the team behind it; the three things on it lie side by side.
+				var side = kind == Thing.Desk ? -1f : 1f;
+				var aside = id == Place.Terminal ? -0.5f : id == Place.Phone ? 0.7f : 0f;
+				var point = at + new Vector2(front.y, -front.x) * aside;
+				var stand = design.Stand(point + front * side * (depth / 2f + 0.4f), room);
+				var reach = Mathf.Max(usual.Reach, Vector2.Distance(stand, point) + 0.4f);
+				return new WorkPlace(id, usual.Index, new Vector3(point.x, height + (kind == Thing.Desk ? top + usual.At.y - DeskTop : Mathf.Clamp(top, 0.3f, 1.4f)), point.y), new Vector3(stand.x, height, stand.y), reach);
+			}
+			var free = HotelPlan.Free(usual.Stand, room);
+			return new WorkPlace(id, usual.Index, usual.At + (free - usual.Stand), free, usual.Reach);
+		}
+
+		/// <summary>The top of the desk of the hotel, which the things on it stand on.</summary>
+		const float DeskTop = 1.09f;
+
+		static Thing KindOf(Place id)
+		{
+			switch (id)
+			{
+				case Place.Computer:
+				case Place.Terminal:
+				case Place.Phone: return Thing.Desk;
+				case Place.Keys: return Thing.Keys;
+				case Place.Linen: return Thing.Linen;
+				case Place.Tools: return Thing.Tools;
+				case Place.Fridge: return Thing.Fridge;
+				case Place.Table: return Thing.Table;
+				case Place.Stove: return Thing.Stove;
+				case Place.Coffee:
+				case Place.Buffet: return Thing.Buffet;
+				case Place.Office: return Thing.Office;
+				case Place.Bed: return Thing.Bed;
+				case Place.Bath: return Thing.Bath;
+				case Place.Shower: return Thing.Shower;
+				case Place.Wardrobe: return Thing.Wardrobe;
+				case Place.Radiator: return Thing.Radiator;
+				default: return Thing.Decoration;
+			}
+		}
+
+		/// <summary>Where the place is in the walls of the hotel.</summary>
+		public static WorkPlace Usual(Place id, int index = 0)
 		{
 			var behind = new Vector3(0f, 0f, 0.1f);
 			switch (id)
@@ -45,18 +99,17 @@ namespace WebArtWork.Hotel
 				case Place.Coffee: return Near(id, new Vector3(-5.8f, 1.2f, -0.9f), new Vector3(-5.8f, 0f, -0.25f));
 				case Place.Buffet: return Near(id, new Vector3(-6.4f, 1.05f, -0.98f), new Vector3(-6.4f, 0f, -0.25f));
 				case Place.Office: return Near(id, new Vector3(7.7f, 0.85f, -0.45f), new Vector3(7.7f, 0f, 0.3f));
-				default: return InRoom(id, index, designed);
+				default: return InRoom(id, index);
 			}
 		}
 
 		static WorkPlace Near(Place id, Vector3 at, Vector3 stand, float reach = 1f) => new WorkPlace(id, 0, at, stand, reach);
 
-		static WorkPlace InRoom(Place id, int number, bool designed)
+		static WorkPlace InRoom(Place id, int number)
 		{
 			var rect = HotelPlan.RoomRect(number);
 			float half = rect.width / 2f, deep = rect.height / 2f;
 			Vector3 Spot(float x, float y, float z) => HotelPlan.InRoom(number, x, z, 0f).At + Vector3.up * y;
-			if (designed) return new WorkPlace(id, number, Spot(-half + 1.1f, 1.15f, -deep + 0.3f), Spot(-half + 1.1f, 0f, -deep - 0.5f), 1.2f);
 			switch (id)
 			{
 				case Place.Bed: return new WorkPlace(id, number, Spot(0.7f, 0.6f, 0.4f), Spot(-0.35f, 0f, 0.1f));

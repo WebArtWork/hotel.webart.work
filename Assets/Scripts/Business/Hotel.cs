@@ -127,11 +127,13 @@ namespace WebArtWork.Hotel
 			return null;
 		}
 
-		/// <summary>A design made in VRoom, or null for the furniture of the game. Only a look: the kind of the room and its price stay.</summary>
-		public string SetDesign(int number, string design)
+		public string DesignOf(int floor) => floor == 0 ? State.Floor1Design : State.Floor2Design;
+
+		/// <summary>Builds a floor like a project of VRoom; null brings the walls of the hotel back.</summary>
+		public string SetDesign(int floor, string design)
 		{
-			if (!(RoomOf(number) is Room room)) return "Furnish the room first";
-			room.Design = design;
+			if (floor == 0) State.Floor1Design = design;
+			else State.Floor2Design = design;
 			return null;
 		}
 
