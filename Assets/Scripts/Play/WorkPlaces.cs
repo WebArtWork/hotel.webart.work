@@ -33,9 +33,24 @@ namespace WebArtWork.Hotel
 			var floor = usual.FloorOf;
 			if (!(HotelPlan.Designs[floor] is FloorPlan design)) return usual;
 			var room = usual.Index > 100 ? (Rect?)HotelPlan.RoomRect(usual.Index) : null;
+			var height = floor * HotelPlan.FloorHeight;
+			// The guest stands before the drawn desk, so the one who serves stands behind it.
+			if (id == Place.Guest && design.Find(Thing.Desk, null).Count > 0)
+			{
+				var behind = Of(Place.Computer).Stand;
+				var guest = HotelPlan.Line(0).At + Vector3.up * 1.5f;
+				var far = Vector2.Distance(new Vector2(behind.x, behind.z), new Vector2(guest.x, guest.z));
+				return new WorkPlace(id, usual.Index, guest, behind, Mathf.Max(usual.Reach, far + 0.4f));
+			}
+			if (id == Place.Door && room != null)
+			{
+				var door = design.Doors[usual.Index % 100 - 1];
+				var outward = (door - design.Rooms[usual.Index % 100 - 1].center).normalized;
+				var before = design.Stand(door + outward * 0.6f);
+				return new WorkPlace(id, usual.Index, new Vector3(door.x, height + 1.05f, door.y), new Vector3(before.x, height, before.y), Mathf.Max(usual.Reach, Vector2.Distance(before, door) + 0.4f));
+			}
 			var kind = KindOf(id);
 			var found = kind == Thing.Decoration ? null : design.Find(kind, room);
-			var height = floor * HotelPlan.FloorHeight;
 			if (found != null && found.Count > 0)
 			{
 				var (at, front, size, top) = found[0];

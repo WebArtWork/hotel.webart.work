@@ -144,6 +144,7 @@ namespace WebArtWork.Hotel
 			_update = null;
 			_tablet = null;
 			_phone = null;
+			_live = null;
 			var playing = Game.Play.Playing;
 			_pad.gameObject.SetActive(!playing);
 			UiKit.SetState(_floor, true, UiKit.Look.Quiet, Say.It("Go to floor {0}", (Game.Building.Floor + 1) % HotelPlan.Floors + 1));

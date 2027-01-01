@@ -1,6 +1,6 @@
 # A hotel from VRoom
 
-The hotel can be built like a project of [VRoom](https://github.com/IT-Kamianets/VRoom), both floors from one link. In the simulator: `Interior`, `VRoom`, `Design the hotel in VRoom`, paste the link or id of a project shared by link.
+The hotel can be built like a project of [VRoom](https://github.com/IT-Kamianets/VRoom), both floors from one link. In the simulator: `Interior`, `VRoom`, paste the link or id of a project shared by link, then `Use this design`.
 
 ## What is read
 

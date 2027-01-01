@@ -91,6 +91,8 @@ namespace WebArtWork.Hotel
 				CheckOut(booking, listener);
 				return true;
 			}
+			// The desk of the team may have given the room away in the meantime: the guest waits for another one.
+			if (booking.Stage == Stage.Waiting && !CanMoveIn(booking)) return false;
 			var waited = booking.Waited;
 			CheckIn(booking, listener);
 			booking.Waited = Math.Min(1, waited + (1 - quality) * 0.6);

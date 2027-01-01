@@ -149,19 +149,21 @@ namespace WebArtWork.Hotel.EditorTools
 			var inside = ShapeKit.Group(house, "Inside");
 			var blocks = ShapeKit.Group(inside, "Blocks");
 			// The street, both floors and the walls around.
-			Solid(blocks, 0f, -1f, 0f, 60f, 1f, 50f);
-			Solid(blocks, 0f, H - 0.2f, (F + HotelPlan.CorridorTo) / 2f, W * 2f, 0.2f, HotelPlan.CorridorTo - F);
-			Solid(blocks, -W + 6.75f, H - 0.2f, (HotelPlan.CorridorTo + B) / 2f, 13.5f, 0.2f, B - HotelPlan.CorridorTo);
-			foreach (var side in new[] { -1f, 1f }) Solid(blocks, side * (W + 0.2f), 0f, (F + B) / 2f, 0.4f, H * 2f, B - F + 1f);
-			Solid(blocks, 0f, 0f, B + 0.2f, W * 2f + 1f, H * 2f, 0.4f);
+			// "Shell" stays when a design takes the walls of a floor: what one stands on, the outer walls and the stair.
+			void Shell(float x, float y, float z, float width, float height, float depth) => Solid(blocks, x, y, z, width, height, depth).name = "Shell";
+			Shell(0f, -1f, 0f, 60f, 1f, 50f);
+			Shell(0f, H - 0.2f, (F + HotelPlan.CorridorTo) / 2f, W * 2f, 0.2f, HotelPlan.CorridorTo - F);
+			Shell(-W + 6.75f, H - 0.2f, (HotelPlan.CorridorTo + B) / 2f, 13.5f, 0.2f, B - HotelPlan.CorridorTo);
+			foreach (var side in new[] { -1f, 1f }) Shell(side * (W + 0.2f), 0f, (F + B) / 2f, 0.4f, H * 2f, B - F + 1f);
+			Shell(0f, 0f, B + 0.2f, W * 2f + 1f, H * 2f, 0.4f);
 			// The glass door of the street opens for guests only: whoever works goes home with the button.
-			Solid(blocks, 0f, 0f, F - 0.2f, W * 2f + 1f, H * 2f, 0.4f);
+			Shell(0f, 0f, F - 0.2f, W * 2f + 1f, H * 2f, 0.4f);
 
 			Ramp(blocks);
-			foreach (var x in new[] { HotelPlan.StairX - 0.8f, HotelPlan.StairX + 0.8f }) Solid(blocks, x, 0f, 3.85f, 0.08f, H + 0.95f, 3.7f);
-			Solid(blocks, HotelPlan.StairX, 0f, 2.12f, 1.5f, H - 0.35f, 0.1f);
-			Solid(blocks, 5.28f, H, HotelPlan.CorridorTo, 1.6f, 1f, 0.08f);
-			Solid(blocks, 8.35f, H, HotelPlan.CorridorTo, 1.3f, 1f, 0.08f);
+			foreach (var x in new[] { HotelPlan.StairX - 0.8f, HotelPlan.StairX + 0.8f }) Shell(x, 0f, 3.85f, 0.08f, H + 0.95f, 3.7f);
+			Shell(HotelPlan.StairX, 0f, 2.12f, 1.5f, H - 0.35f, 0.1f);
+			Shell(5.28f, H, HotelPlan.CorridorTo, 1.6f, 1f, 0.08f);
+			Shell(8.35f, H, HotelPlan.CorridorTo, 1.3f, 1f, 0.08f);
 
 			// What stands in the lobby and at breakfast.
 			var desk = HotelPlan.DeskAt;
@@ -192,7 +194,7 @@ namespace WebArtWork.Hotel.EditorTools
 		{
 			var from = new Vector3(HotelPlan.StairX, 0.06f, HotelPlan.StairLow);
 			var to = new Vector3(HotelPlan.StairX, H + 0.02f, HotelPlan.StairHigh);
-			var ramp = new GameObject("Ramp").AddComponent<BoxCollider>();
+			var ramp = new GameObject("Shell").AddComponent<BoxCollider>();
 			ramp.transform.SetParent(blocks, false);
 			ramp.transform.localRotation = Quaternion.LookRotation(to - from);
 			ramp.transform.localPosition = (from + to) / 2f - ramp.transform.localRotation * Vector3.up * 0.1f;

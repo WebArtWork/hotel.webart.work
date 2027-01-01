@@ -1,3 +1,5 @@
+#if UNITY_EDITOR
+// AutoWorker, which these tests work with, is only there in the Editor.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -15,6 +17,9 @@ namespace WebArtWork.Hotel.Tests
 	public sealed partial class GameTests
 	{
 		static readonly string[] AllRoles = { RoleIds.Owner, RoleIds.Receptionist, RoleIds.Housekeeper, RoleIds.Cook, RoleIds.Manager, RoleIds.Maintenance, RoleIds.Guide, RoleIds.Accountant, RoleIds.Marketing };
+
+		/// <summary>How many tasks a role has in one shift at least: the walk, the books and the post are once a day.</summary>
+		static int Tasks(string role) => role == RoleIds.Owner ? 6 : role == RoleIds.Guide || role == RoleIds.Accountant || role == RoleIds.Marketing ? 1 : 3;
 
 		/// <summary>Every task of a role once: its texts fit, its questions stand on the screen, and it has an end.</summary>
 		[UnityTest]
@@ -36,7 +41,7 @@ namespace WebArtWork.Hotel.Tests
 			var time = Time.timeScale;
 			Time.timeScale = 8f;
 			object before = null;
-			for (var frame = 0; frame < 2500 && _game.Play.Job.Done < (role == RoleIds.Owner ? 6 : 3); frame++)
+			for (var frame = 0; frame < 2500 && _game.Play.Job.Done < Tasks(role); frame++)
 			{
 				_now += 120;
 				yield return null;
@@ -60,7 +65,7 @@ namespace WebArtWork.Hotel.Tests
 				AutoWorker.Work(_game.Play);
 			}
 			Time.timeScale = time;
-			Assert.Greater(_game.Play.Job.Done, 0, role + " did nothing: " + _game.Play.Job.Waiting + " " + _game.Play.Job.Step?.Text);
+			Assert.GreaterOrEqual(_game.Play.Job.Done, Tasks(role), role + " did too little: " + _game.Play.Job.Waiting + " " + _game.Play.Job.Step?.Text);
 			for (var i = 0; i < 400 && !_game.Play.CanTakeDevice; i++)
 			{
 				AutoWorker.Work(_game.Play);
@@ -157,13 +162,15 @@ namespace WebArtWork.Hotel.Tests
 			const float corridor = 1.1f;
 			foreach (var id in new[] { Place.Computer, Place.Keys, Place.Linen, Place.Buffet, Place.Fridge, Place.Stove, Place.Office, Place.Tools }) Free(WorkPlaces.Of(id));
 			yield return Walk(new Vector3(2.4f, 0f, -2f), new Vector3(2.4f, 0f, corridor), WorkPlaces.Of(Place.Keys).Stand, new Vector3(0.8f, 0f, 0.7f));
-			yield return Walk(new Vector3(-0.3f, 0f, 0.35f), WorkPlaces.Of(Place.Computer).Stand, WorkPlaces.Of(Place.Phone).Stand, new Vector3(-3.4f, 0f, 0.6f), WorkPlaces.Of(Place.Stove).Stand, WorkPlaces.Of(Place.Fridge).Stand);
+			yield return Walk(new Vector3(-0.3f, 0f, 0.35f), WorkPlaces.Of(Place.Computer).Stand, WorkPlaces.Of(Place.Phone).Stand, new Vector3(-3.4f, 0f, 0.6f), WorkPlaces.Of(Place.Stove).Stand, WorkPlaces.Of(Place.Coffee).Stand, WorkPlaces.Of(Place.Buffet).Stand, WorkPlaces.Of(Place.Table).Stand, WorkPlaces.Of(Place.Fridge).Stand);
 			yield return Walk(new Vector3(-7.7f, 0f, corridor));
 			foreach (var number in new[] { 101, 102, 103 }) yield return Visit(number);
-			yield return Walk(new Vector3(5.5f, 0f, corridor), WorkPlaces.Of(Place.Tools).Stand, new Vector3(5.6f, 0f, 6.1f), new Vector3(HotelPlan.StairX, 0f, 6.1f));
+			yield return Walk(WorkPlaces.Of(Place.Linen).Stand, new Vector3(5.5f, 0f, corridor), WorkPlaces.Of(Place.Office).Stand, new Vector3(5.5f, 0f, corridor), WorkPlaces.Of(Place.Tools).Stand, new Vector3(5.6f, 0f, 6.1f), new Vector3(HotelPlan.StairX, 0f, 6.1f));
 			yield return Walk(new Vector3(HotelPlan.StairX, 0f, corridor));
 			Assert.AreEqual(1, _game.Play.Floor, "The stairs lead up.");
 			foreach (var number in new[] { 201, 202, 203, 204, 205, 206, 207 }) yield return Visit(number);
+			var linen = WorkPlaces.Of(Place.Linen, 1).Stand;
+			yield return Walk(new Vector3(linen.x, linen.y, corridor), linen, new Vector3(linen.x, linen.y, corridor));
 			yield return Walk(new Vector3(HotelPlan.StairX, 0f, corridor), new Vector3(HotelPlan.StairX, 0f, 6.1f));
 			Assert.AreEqual(0, _game.Play.Floor, "And down.");
 			Time.timeScale = 1f;
@@ -215,3 +222,4 @@ namespace WebArtWork.Hotel.Tests
 		}
 	}
 }
+#endif

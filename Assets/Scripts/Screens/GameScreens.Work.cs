@@ -130,11 +130,19 @@ namespace WebArtWork.Hotel
 				var size = _phone.PageSize;
 				var page = _kit.Card("Page", _phone.Body, _phone.Page.x, _phone.Page.y, size.x, size.y, CrmLook.Back, 0.1f);
 				page.localScale = Vector3.one * _phone.PageScale;
-				CrmLook.Header(_kit, page, size.x, 24, App, SoftwareLibrary.Hotel.Name + ", " + Hotel.DateNow, null, 24);
+				RectTransform head = null;
+				var date = "";
 				var seen = "";
 				RectTransform list = null;
 				_live = () =>
 				{
+					if (head == null || date != Hotel.DateNow)
+					{
+						date = Hotel.DateNow;
+						if (head != null) Destroy(head.gameObject);
+						head = _kit.Card("Head", page, 0, 0, size.x, 98, Color.clear);
+						CrmLook.Header(_kit, head, size.x, 24, App, SoftwareLibrary.Hotel.Name + ", " + date, null, 24);
+					}
 					// The list is drawn again only when something in it is new.
 					var rows = PhoneRows();
 					var now = "";
@@ -144,14 +152,16 @@ namespace WebArtWork.Hotel
 					if (list != null) Destroy(list.gameObject);
 					list = _kit.Card("List", page, 0, 98, size.x, size.y - 98, Color.clear);
 					var y = 16f;
+					// All rows stay on the screen: with many of them each one is lower.
+					var step = Mathf.Min(94f, Mathf.Floor((size.y - 98f - 24f) / Mathf.Max(1, rows.Count)));
+					var high = step - 8f;
 					foreach (var (mark, text, right, bad) in rows)
 					{
-						if (y > size.y - 200f) break;
-						var card = _kit.Card("Row", list, 18, y, size.x - 36, 84, Color.white);
-						_kit.Raw(card, mark, 16, 0, 78, 84, 26, UiKit.Colours.Brand, TextAnchor.MiddleLeft, true, false);
-						_kit.Raw(card, text, 96, 6, size.x - 150, 42, 24, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-						_kit.Raw(card, right, 96, 44, size.x - 150, 34, 20, bad ? UiKit.Colours.Danger : UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
-						y += 94f;
+						var card = _kit.Card("Row", list, 18, y, size.x - 36, high, Color.white);
+						_kit.Raw(card, mark, 16, 0, 78, high, 26, UiKit.Colours.Brand, TextAnchor.MiddleLeft, true, false);
+						_kit.Raw(card, text, 96, high * 0.06f, size.x - 150, high * 0.5f, 24, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
+						_kit.Raw(card, right, 96, high * 0.54f, size.x - 150, high * 0.4f, 20, bad ? UiKit.Colours.Danger : UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
+						y += step;
 					}
 				};
 				_live();

@@ -699,7 +699,7 @@ namespace WebArtWork.Hotel
 			for (var i = 0; i < HotelPlan.Floors; i++)
 			{
 				var floor = i;
-				var look = _kit.Button(card, "", 24 + i * 556, 320, 540, 58, UiKit.Look.Accent, () => { App = null; Section = Section.None; Game.Look(floor); Rebuild(); }, 23);
+				var look = _kit.Button(card, "", 24 + i * 556, 320, 540, 58, UiKit.Look.Accent, () => { OpenApp(null); Game.Look(floor); }, 23);
 				UiKit.Raw(look, Say.It("Look at floor {0}", floor + 1));
 				look.name = "Look " + (floor + 1);
 			}
@@ -716,7 +716,7 @@ namespace WebArtWork.Hotel
 			var past = Catalog.Place(number).Floor * HotelPlan.FloorHeight / Mathf.Tan(Overhead.Pitch * Mathf.Deg2Rad);
 			Overhead.Focus = new Vector3(rect.center.x, 0f, rect.center.y) + Quaternion.Euler(0f, Overhead.Yaw, 0f) * Vector3.forward * past;
 			Overhead.Distance = 17f;
-			App = null;
+			OpenApp(null);
 			Game.Look(Catalog.Place(number).Floor);
 		}
 

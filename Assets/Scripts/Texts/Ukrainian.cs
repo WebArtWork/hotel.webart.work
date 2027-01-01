@@ -507,7 +507,7 @@ namespace WebArtWork.Hotel
 			["Come anyway, we will find something."] = "Приїжджайте, щось знайдемо.",
 			["Say the price"] = "Назвати ціну",
 			["Count all nights, not only the first one."] = "Порахуйте всі ночі, а не лише першу.",
-			["How much is it for all nights? One night is {0}."] = "Скільки коштують усі ночі? Одна ніч {0}.",
+			["How much is it for all nights? Night by night: {0}."] = "Скільки коштують усі ночі? По ночах: {0}.",
 			["All nights together: {0}"] = "Усі ночі разом: {0}",
 			["Say goodbye and confirm the booking"] = "Попрощатися й підтвердити бронювання",
 			["Say once more when they can come."] = "Ще раз скажіть, коли можна приїхати.",

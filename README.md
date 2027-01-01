@@ -23,7 +23,6 @@ A day in the hotel goes from 7:00 to 7:00 and takes twelve minutes.
 
 ## Not in this version
 
-- The guide, the accountant and the marketing specialist, whom EduDB also lists for a hotel.
 - Loans, investors, a second hotel, a restaurant for guests from outside.
 - A design of VRoom is only a look: its sizes and furniture do not change the price or the reviews.
 - `Hotel AI` and the automations of Hotel Upwork: the plan names them, the simulator only does the prices.

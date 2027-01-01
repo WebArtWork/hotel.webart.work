@@ -51,6 +51,7 @@ namespace WebArtWork.Hotel.Tests
 			HotelGame.SaveDirectory = null;
 			HotelGame.Now = () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 			HotelDesigns.Ask = null;
+			Time.timeScale = 1f;
 			if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
 		}
 
@@ -347,6 +348,10 @@ namespace WebArtWork.Hotel.Tests
 			// A way from the front door to a room upstairs has no gap that is walked through a wall.
 			var way = HotelPlan.Way(HotelPlan.Street(true), HotelPlan.InRoom(205, 0f, 0f, 0f));
 			Assert.Greater(way.Length, 5);
+			var door = HotelPlan.Street(true).Out[1];
+			var outside = HotelPlan.Way(HotelPlan.InRoom(205, 0f, 0f, 0f), HotelPlan.Street(true));
+			Assert.IsTrue(outside.Any(point => Vector3.Distance(point, door) < 0.5f), "A guest leaves through the front door");
+			Assert.IsTrue(_game.Building.Inside.transform.Find("Blocks").GetComponentsInChildren<BoxCollider>(true).Where(box => box.name == "Shell").All(box => box.enabled), "The floors and the stair hold");
 			_screens.OpenApp(null);
 			for (var floor = 0; floor < HotelPlan.Floors; floor++)
 			{

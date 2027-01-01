@@ -241,7 +241,9 @@ namespace WebArtWork.Hotel
 			}
 			var total = _hotel.TotalOf(request.Room, request.From, request.Nights);
 			var night = Math.Round(total / request.Nights);
-			Question(talk, 0, "Say the price", "Count all nights, not only the first one.", app, name, Say.It("How much is it for all nights? One night is {0}.", UiKit.Money(night)), Say.It("All nights together: {0}", UiKit.Money(total)),
+			var nights = new List<string>();
+			for (var i = 0; i < request.Nights; i++) nights.Add(UiKit.Money(_hotel.PriceOf(request.Room, request.From + i)));
+			Question(talk, 0, "Say the price", "Count all nights, not only the first one.", app, name, Say.It("How much is it for all nights? Night by night: {0}.", string.Join(", ", nights)), Say.It("All nights together: {0}", UiKit.Money(total)),
 				UiKit.Money(total), UiKit.Money(total + night), UiKit.Money(Math.Max(night / 2, total - night)));
 			Question(talk, 0, "Say goodbye and confirm the booking", "Say once more when they can come.", app, name, Say.It("Good, we take it. When can we come?"), Say.It("Rooms are ready from 14:00"), Translated("From 14:00. We are waiting for you!", "At six in the morning.", "When you want, somebody will be there."));
 			return true;
@@ -494,8 +496,8 @@ namespace WebArtWork.Hotel
 			}
 			else if (skill == Skills.Walk)
 			{
+				good = _hotel.CanWalk && quality >= Hotel.GoodEnough;
 				var money = _hotel.FinishWalk(quality);
-				good = money > 0;
 				text = good ? Say.It("The walk went well. Guests paid {0}", UiKit.Money(money)) : Say.It("The walk went badly, and nobody paid");
 			}
 			else if (skill == Skills.Books)

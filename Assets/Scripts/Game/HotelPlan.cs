@@ -158,16 +158,22 @@ namespace WebArtWork.Hotel
 				foreach (var point in Designs[floor].Way(new Vector2(start.x, start.z), new Vector2(end.x, end.z))) way.Add(Up(point, floor));
 			}
 			// From the spot to a point that both kinds of floors know: the corridor before the stair, or the front door.
+			// A spot on the street is outside the drawing: the way there goes through the front door.
 			void Leave(Spot spot, Vector3 goal)
 			{
-				if (Designs[spot.Floor] != null) Across(spot.At, goal, spot.Floor);
-				else way.AddRange(spot.Out);
+				if (Designs[spot.Floor] != null && !Outdoors(spot)) Across(spot.At, goal, spot.Floor);
+				else
+				{
+					way.AddRange(spot.Out);
+					if (Designs[spot.Floor] != null) Across(spot.Out[spot.Out.Length - 1], goal, spot.Floor);
+				}
 			}
 			void Enter(Spot spot, Vector3 start)
 			{
-				if (Designs[spot.Floor] != null) Across(start, spot.At, spot.Floor);
+				if (Designs[spot.Floor] != null && !Outdoors(spot)) Across(start, spot.At, spot.Floor);
 				else
 				{
+					if (Designs[spot.Floor] != null) Across(start, spot.Out[spot.Out.Length - 1], spot.Floor);
 					for (var i = spot.Out.Length - 1; i >= 0; i--) way.Add(spot.Out[i]);
 					way.Add(spot.At);
 				}

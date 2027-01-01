@@ -229,13 +229,16 @@ namespace WebArtWork.Hotel
 				}
 			}
 			var owner = Worker(RoleIds.Owner, 11, RoleIds.Owner);
-			if (hotel.OwnerAtDesk) Do(owner, HotelPlan.Desk(0), true);
+			if (_game.Play.IsOwner)
+			{
+				// The player is the owner: nobody meets themselves, and nobody looks for a way for them.
+				if (owner.Walks) owner.Put(HotelPlan.Owner);
+			}
+			else if (hotel.OwnerAtDesk) Do(owner, HotelPlan.Desk(0), true);
 			else if (cleaning != null && hotel.Here(RoleIds.Housekeeper) == 0 && !hotel.OwnerIsTired) Do(owner, HotelPlan.InRoom(cleaning.Number, -0.9f, 0.3f, 90f), true);
 			else Do(owner, HotelPlan.Owner, false);
 			owner.Person.Tired = hotel.OwnerIsTired;
-			// The player is the owner: nobody meets themselves.
 			owner.Away = _game.Play.IsOwner;
-			if (owner.Away) owner.Put(HotelPlan.Owner);
 
 			foreach (var id in _gone)
 			{

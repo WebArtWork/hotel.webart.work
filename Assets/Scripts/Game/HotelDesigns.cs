@@ -181,6 +181,9 @@ namespace WebArtWork.Hotel
 					shape.enabled = false;
 					_hidden.Add(shape);
 				}
+				// And what one bumps into there: the furniture and the bathroom walls of the hotel.
+				foreach (var box in part.GetComponentsInChildren<Collider>(true))
+					if (box.enabled && box.transform.parent.name.StartsWith("Blocks", StringComparison.Ordinal)) { box.enabled = false; _open.Add(box); }
 			}
 			if (floor == 0)
 				foreach (var shape in house.Find("Facade").GetComponentsInChildren<Renderer>(true))
@@ -188,13 +191,19 @@ namespace WebArtWork.Hotel
 					shape.enabled = false;
 					_hidden.Add(shape);
 				}
-			// The walls for somebody inside: those of this floor, not the stair.
-			foreach (var box in _game.Building.Inside.GetComponentsInChildren<Collider>(true))
+			// What somebody inside sees and bumps into on this floor. The floors, the outer walls and the stair stay.
+			var inside = _game.Building.Inside.transform;
+			foreach (Transform part in inside)
+			{
+				if (part.name == "Blocks" || part.name == "Ceiling" || (part.position.y > HotelPlan.FloorHeight - 0.5f ? 1 : 0) != floor) continue;
+				foreach (var shape in part.GetComponentsInChildren<Renderer>(true))
+					if (shape.enabled) { shape.enabled = false; _hidden.Add(shape); }
+			}
+			foreach (var box in inside.Find("Blocks").GetComponentsInChildren<Collider>(true))
 			{
 				var at = box.transform.position.y;
-				if (box.name.StartsWith("Stair", StringComparison.Ordinal) || (floor == 0 ? at > HotelPlan.FloorHeight : at < HotelPlan.FloorHeight) || at < 0.05f) continue;
+				if (box.name == "Shell" || (floor == 0 ? at > HotelPlan.FloorHeight : at < HotelPlan.FloorHeight)) continue;
 				if (box.enabled) { box.enabled = false; _open.Add(box); }
-				if (box.TryGetComponent<Renderer>(out var shape) && shape.enabled) { shape.enabled = false; _hidden.Add(shape); }
 			}
 			MoveTools(storey, floor, plan);
 			foreach (var view in _game.Building.Rooms)
