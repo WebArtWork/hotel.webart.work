@@ -39,7 +39,7 @@ It was made from `3d-constructor-business`. Read https://3d.itkamianets.com/pack
 - **Whoever works in a role is an extra pair of hands.** The team and the owner go on by the rules. What is in the hands (`TakeGuest`, `TakeDirtyRoom`, ...) is skipped by the rules, is not saved, and goes back with `HandsOff`.
 - Owner and booking manager have a tablet, the other roles a phone (`RoleDevices`).
 - A new task needs its place in `WorkPlaces`, both languages, and passes `RoleTests`, which walks to every place on foot and checks that the guest is really seen.
-- **A floor of VRoom** is one project ([VROOM.md](VROOM.md)). Where `HotelPlan.Designs` has a plan, rooms, spots and ways come from it; ask `HotelPlan`, never the numbers of the usual building. What a design lacks goes to free floor, and a design that does not do keeps the usual walls.
+- **A design of VRoom** is one project with both floors ([VROOM.md](VROOM.md)). Where `HotelPlan.Designs` has a plan, rooms, spots and ways come from it; ask `HotelPlan`, never the numbers of the usual building. What a design lacks goes to free floor, and a design that does not do keeps the usual walls.
 - What another simulator would need too goes into a package, without words, prices or places of the hotel. Packages are pinned to tags in `Packages/manifest.json`; a change to one is a pull request in its own repository.
 - Read input only through `3d-unity-input`.
 - **It is a simulator, not a game** (owner, 2026-12-31). No text that people see says game, play or player, in Ukrainian гра, грати, гравець: say simulator, begin, work, user (симулятор, почати, працювати, користувач). Names in the code stay.

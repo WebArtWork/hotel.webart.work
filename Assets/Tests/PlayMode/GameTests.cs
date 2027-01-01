@@ -283,7 +283,7 @@ namespace WebArtWork.Hotel.Tests
 			else if (name.EndsWith("01")) name = "room.json";
 			else if (name.EndsWith("02")) name = "big.json";
 			else if (name.EndsWith("03")) name = "floor1.json";
-			else if (name.EndsWith("04")) name = "floor2.json";
+			else if (name.EndsWith("04")) name = "house.json";
 			var path = Path.Combine("Assets/Tests/Rooms~", name);
 			return File.Exists(path) ? new VRoomClient.Answer(200, File.ReadAllBytes(path)) : new VRoomClient.Answer(404, null);
 		}
@@ -330,14 +330,10 @@ namespace WebArtWork.Hotel.Tests
 			yield return Grown(1);
 			_screens.OpenApp(Apps.Designs);
 			yield return null;
-			for (var floor = 0; floor < HotelPlan.Floors; floor++)
-			{
-				var id = "https://example.com/?project=0000000000000000000000000000000" + (3 + floor);
-				Assert.IsTrue(_game.Do(_ => _game.Designs.Use(floor, id)));
-				for (var i = 0; i < 300 && !_game.Designs.IsShown(floor) && _game.Designs.ProblemOf(floor) == null; i++) yield return null;
-				Assert.IsNull(_game.Designs.ProblemOf(floor));
-				Assert.IsTrue(_game.Designs.IsShown(floor));
-			}
+			Assert.IsTrue(_game.Do(_ => _game.Designs.Use("https://example.com/?project=00000000000000000000000000000004")));
+			for (var i = 0; i < 300 && !_game.Designs.IsShown(1) && _game.Designs.Problem == null; i++) yield return null;
+			Assert.IsNull(_game.Designs.Problem);
+			Assert.IsTrue(_game.Designs.IsShown(0) && _game.Designs.IsShown(1), "One project gives both floors");
 			yield return null;
 			CheckTexts("VRoom", Language.English);
 			yield return Shot("60-vroom-app");
@@ -364,19 +360,25 @@ namespace WebArtWork.Hotel.Tests
 			yield return Shot("62-vroom-inside");
 			yield return Press("EndWork");
 			yield return Press("Close");
+			// A project of one floor draws the first floor only.
+			_game.Do(_ => _game.Designs.Use("00000000000000000000000000000003"));
+			for (var i = 0; i < 300 && (_game.Designs.IsShown(1) || !_game.Designs.IsShown(0)); i++) yield return null;
+			Assert.IsTrue(_game.Designs.IsShown(0));
+			Assert.IsFalse(_game.Designs.IsShown(1));
+			Assert.AreEqual(4.5f, HotelPlan.RoomRect(201).width, 0.01f);
 			// A design that does not do leaves the walls of the hotel.
-			foreach (var (floor, id, problem) in new[]
+			foreach (var (id, problem) in new[]
 			{
-				(0, "00000000000000000000000000000001", "The first floor needs three rooms with a bed, each with its own walls"),
-				(1, "00000000000000000000000000000002", "This design is bigger than the hotel"),
-				(1, "00000000000000000000000000000009", "VRoom has no project with this id"),
+				("00000000000000000000000000000001", "The first floor needs three rooms with a bed, each with its own walls"),
+				("00000000000000000000000000000002", "This design is bigger than the hotel"),
+				("00000000000000000000000000000009", "VRoom has no project with this id"),
 			})
 			{
-				_game.Do(_ => _game.Designs.Use(floor, id));
-				for (var i = 0; i < 300 && _game.Designs.ProblemOf(floor) == null; i++) yield return null;
-				Assert.AreEqual(problem, _game.Designs.ProblemOf(floor));
-				Assert.IsFalse(_game.Designs.IsShown(floor));
-				Assert.AreEqual(4.5f, HotelPlan.RoomRect(floor == 0 ? 101 : 201).width, 0.01f);
+				_game.Do(_ => _game.Designs.Use(id));
+				for (var i = 0; i < 300 && _game.Designs.Problem == null; i++) yield return null;
+				Assert.AreEqual(problem, _game.Designs.Problem);
+				Assert.IsFalse(_game.Designs.IsShown(0));
+				Assert.AreEqual(4.5f, HotelPlan.RoomRect(101).width, 0.01f);
 			}
 		}
 
@@ -387,8 +389,8 @@ namespace WebArtWork.Hotel.Tests
 			yield return Grown(1);
 			_screens.OpenApp(Apps.Designs);
 			yield return null;
-			_game.Do(_ => _game.Designs.Use(0, "no id here!"));
-			Assert.IsNull(_game.Hotel.DesignOf(0));
+			_game.Do(_ => _game.Designs.Use("no id here!"));
+			Assert.IsNull(_game.Hotel.State.Design);
 		}
 
 		/// <summary>A picture of what the player sees. The screens are drawn over the world without its light and colour effects, as in the game.</summary>

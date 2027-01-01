@@ -127,13 +127,10 @@ namespace WebArtWork.Hotel
 			return null;
 		}
 
-		public string DesignOf(int floor) => floor == 0 ? State.Floor1Design : State.Floor2Design;
-
-		/// <summary>Builds a floor like a project of VRoom; null brings the walls of the hotel back.</summary>
-		public string SetDesign(int floor, string design)
+		/// <summary>Builds the hotel like a project of VRoom; null brings the walls of the hotel back.</summary>
+		public string SetDesign(string design)
 		{
-			if (floor == 0) State.Floor1Design = design;
-			else State.Floor2Design = design;
+			State.Design = design;
 			return null;
 		}
 

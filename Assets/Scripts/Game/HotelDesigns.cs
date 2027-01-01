@@ -8,8 +8,8 @@ using UnityEngine;
 namespace WebArtWork.Hotel
 {
 	/// <summary>
-	/// A floor that somebody drew in VRoom, read by the id of its project. It takes the place of the walls and the furniture of the
-	/// floor. The roof of the project, its stair and its upper floors are not read: each floor of the hotel is a project of its own.
+	/// The hotel that somebody drew in VRoom, read by the id of one project: its ground floor and its second floor take the place of
+	/// the walls and the furniture. Its roof and its stair are not drawn: the stair of the hotel stays where it is.
 	/// </summary>
 	public sealed class HotelDesigns : MonoBehaviour
 	{
@@ -18,12 +18,12 @@ namespace WebArtWork.Hotel
 
 		HotelGame _game;
 		VRoomClient _client;
-		readonly (string Id, VRoomRoom Room)[] _shown = new (string, VRoomRoom)[HotelPlan.Floors];
-		readonly string[] _loading = new string[HotelPlan.Floors];
-		readonly (string Id, string Text)[] _problems = new (string, string)[HotelPlan.Floors];
+		readonly VRoomRoom[] _rooms = new VRoomRoom[HotelPlan.Floors];
+		string _shown, _loading;
+		(string Id, string Text) _problem;
 		/// <summary>What of the building is switched off while a design stands there.</summary>
-		readonly List<Renderer>[] _hidden = { new List<Renderer>(), new List<Renderer>() };
-		readonly List<Collider>[] _open = { new List<Collider>(), new List<Collider>() };
+		readonly List<Renderer> _hidden = new List<Renderer>();
+		readonly List<Collider> _open = new List<Collider>();
 		readonly List<(Transform Thing, Vector3 At, Quaternion Turn)> _moved = new List<(Transform, Vector3, Quaternion)>();
 
 		public event Action Changed;
@@ -37,29 +37,26 @@ namespace WebArtWork.Hotel
 
 		void OnDestroy() => Array.Clear(HotelPlan.Designs, 0, HotelPlan.Designs.Length);
 
-		public bool IsLoading(int floor) => _loading[floor] != null;
+		public bool IsLoading => _loading != null;
 		public bool IsShown(int floor) => HotelPlan.Designs[floor] != null;
-		public string ProblemOf(int floor) => _problems[floor].Id != null && _problems[floor].Id == _game.Hotel.DesignOf(floor) ? _problems[floor].Text : null;
+		public string Problem => _problem.Id != null && _problem.Id == _game.Hotel.State.Design ? _problem.Text : null;
 
 		/// <summary>Takes a link or an id from the user. A text is the reason why not.</summary>
-		public string Use(int floor, string text)
+		public string Use(string text)
 		{
 			var id = VRoomProject.FindId(text);
 			if (id == null) return "There is no project id in this text";
-			_problems[floor] = default;
-			return _game.Hotel.SetDesign(floor, id);
+			_problem = default;
+			return _game.Hotel.SetDesign(id);
 		}
 
 		/// <summary>Brings the scene to what the hotel has: loads what is missing and takes away what is not used any more.</summary>
 		public void Show()
 		{
-			for (var floor = 0; floor < HotelPlan.Floors; floor++)
-			{
-				var design = _game.Hotel.DesignOf(floor);
-				if (_shown[floor].Room != null && _shown[floor].Id != design) Remove(floor);
-				if (design == null || _shown[floor].Id == design || _loading[floor] != null || _problems[floor].Id == design) continue;
-				Load(floor, design);
-			}
+			var design = _game.Hotel.State.Design;
+			if (_shown != null && _shown != design) Remove();
+			if (design == null || _shown == design || _loading != null || _problem.Id == design) return;
+			Load(design);
 		}
 
 		void Update()
@@ -67,7 +64,7 @@ namespace WebArtWork.Hotel
 			var building = _game.Building;
 			for (var floor = 0; floor < HotelPlan.Floors; floor++)
 			{
-				var room = _shown[floor].Room;
+				var room = _rooms[floor];
 				if (room == null || !IsShown(floor)) continue;
 				var seen = building.IsInside || building.Floor == floor;
 				var holder = room.transform.parent.gameObject;
@@ -76,23 +73,23 @@ namespace WebArtWork.Hotel
 			}
 		}
 
-		async void Load(int floor, string id)
+		async void Load(string id)
 		{
-			_loading[floor] = id;
+			_loading = id;
 			string problem;
-			try { problem = await Read(floor, id); }
+			try { problem = await Read(id); }
 			catch (Exception error)
 			{
 				Debug.LogException(error);
 				problem = "This room cannot be read";
 			}
 			if (this == null) return;
-			_loading[floor] = null;
-			if (problem != null) _problems[floor] = (id, problem);
+			_loading = null;
+			if (problem != null) _problem = (id, problem);
 			Changed?.Invoke();
 		}
 
-		async Task<string> Read(int floor, string id)
+		async Task<string> Read(string id)
 		{
 			var (project, failed) = await _client.Project(id, false);
 			switch (failed)
@@ -103,36 +100,50 @@ namespace WebArtWork.Hotel
 				case VRoomProblem.Offline: return "VRoom does not answer. Check the internet and try again.";
 				default: return "This room cannot be read";
 			}
-			var (placed, problem) = FloorPlan.Fit(project, floor);
+			var (placed, problem) = FloorPlan.Fit(project);
 			if (problem != null) return problem;
 			var catalog = await _client.Catalog(false);
-			await FinishCatalog.Prepare(VRoomRoom.FinishesOf(placed));
-			if (this == null || _game.Hotel.DesignOf(floor) != id) return null;
+			var floors = new List<VRoomProject> { placed };
+			if (placed.Upper != null) floors.Add(placed.Upper);
+			// Each floor is built by itself, at the height of the hotel and with its stair.
+			placed.Upper = null;
+			var rooms = new VRoomRoom[floors.Count];
+			var plans = new FloorPlan[floors.Count];
+			for (var floor = 0; floor < floors.Count; floor++)
+			{
+				await FinishCatalog.Prepare(VRoomRoom.FinishesOf(floors[floor]));
+				if (this == null || _game.Hotel.State.Design != id) return Drop(rooms, null);
 
-			var holder = new GameObject("Design floor " + (floor + 1));
-			holder.transform.SetParent(_game.Building.transform, false);
-			var room = VRoomRoom.Build(placed, catalog, holder.transform, new Vector2(0.47f, 0.88f), (piece, model) => Vector3.one * 0.6f);
-			// Under the ground until it is ready: what is switched off cannot load.
-			holder.transform.position = Vector3.down * 200f;
-			await room.Furnish(_client.Model, catalog, Application.isMobilePlatform);
-			if (this == null || holder == null) return null;
-			if (_game.Hotel.DesignOf(floor) != id)
-			{
-				Destroy(holder);
-				return null;
+				var holder = new GameObject("Design floor " + (floor + 1));
+				holder.transform.SetParent(_game.Building.transform, false);
+				var room = rooms[floor] = VRoomRoom.Build(floors[floor], catalog, holder.transform, new Vector2(0.47f, 0.88f), (piece, model) => Vector3.one * 0.6f);
+				// Under the ground until all is ready: what is switched off cannot load.
+				holder.transform.position = Vector3.down * 200f;
+				await room.Furnish(_client.Model, catalog, Application.isMobilePlatform);
+				if (this == null) return null;
+				if (holder == null || _game.Hotel.State.Design != id) return Drop(rooms, null);
+				var (plan, lacks) = FloorPlan.Read(room, floor);
+				if (lacks != null) return Drop(rooms, lacks);
+				plans[floor] = plan;
 			}
-			var (plan, lacks) = FloorPlan.Read(room, floor);
-			if (lacks != null)
+			// Both floors or neither: a hotel is not left half drawn.
+			for (var floor = 0; floor < floors.Count; floor++)
 			{
-				Destroy(holder);
-				return lacks;
+				_rooms[floor] = rooms[floor];
+				rooms[floor].transform.parent.position = new Vector3(0f, floor * HotelPlan.FloorHeight + 0.015f, 0f);
+				HotelPlan.Designs[floor] = plans[floor];
+				Collide(rooms[floor], plans[floor]);
 			}
-			holder.transform.position = new Vector3(0f, floor * HotelPlan.FloorHeight + 0.015f, 0f);
-			HotelPlan.Designs[floor] = plan;
-			_shown[floor] = (id, room);
-			Collide(room, plan);
-			TakeAway(floor, plan);
+			_shown = id;
+			for (var floor = 0; floor < floors.Count; floor++) TakeAway(floor, plans[floor]);
 			return null;
+		}
+
+		static string Drop(VRoomRoom[] rooms, string problem)
+		{
+			foreach (var room in rooms)
+				if (room != null) Destroy(room.transform.parent.gameObject);
+			return problem;
 		}
 
 		/// <summary>What one bumps into while working.</summary>
@@ -168,22 +179,22 @@ namespace WebArtWork.Hotel
 				{
 					if (shape.name == "Plate" || shape.name.StartsWith("Number", StringComparison.Ordinal) || !shape.enabled) continue;
 					shape.enabled = false;
-					_hidden[floor].Add(shape);
+					_hidden.Add(shape);
 				}
 			}
 			if (floor == 0)
 				foreach (var shape in house.Find("Facade").GetComponentsInChildren<Renderer>(true))
 				{
 					shape.enabled = false;
-					_hidden[floor].Add(shape);
+					_hidden.Add(shape);
 				}
 			// The walls for somebody inside: those of this floor, not the stair.
 			foreach (var box in _game.Building.Inside.GetComponentsInChildren<Collider>(true))
 			{
 				var at = box.transform.position.y;
 				if (box.name.StartsWith("Stair", StringComparison.Ordinal) || (floor == 0 ? at > HotelPlan.FloorHeight : at < HotelPlan.FloorHeight) || at < 0.05f) continue;
-				if (box.enabled) { box.enabled = false; _open[floor].Add(box); }
-				if (box.TryGetComponent<Renderer>(out var shape) && shape.enabled) { shape.enabled = false; _hidden[floor].Add(shape); }
+				if (box.enabled) { box.enabled = false; _open.Add(box); }
+				if (box.TryGetComponent<Renderer>(out var shape) && shape.enabled) { shape.enabled = false; _hidden.Add(shape); }
 			}
 			MoveTools(storey, floor, plan);
 			foreach (var view in _game.Building.Rooms)
@@ -240,24 +251,20 @@ namespace WebArtWork.Hotel
 			thing.position = to;
 		}
 
-		void Remove(int floor)
+		void Remove()
 		{
-			Destroy(_shown[floor].Room.transform.parent.gameObject);
-			_shown[floor] = default;
-			HotelPlan.Designs[floor] = null;
-			foreach (var shape in _hidden[floor])
+			Drop(_rooms, null);
+			Array.Clear(_rooms, 0, _rooms.Length);
+			Array.Clear(HotelPlan.Designs, 0, HotelPlan.Designs.Length);
+			_shown = null;
+			foreach (var shape in _hidden)
 				if (shape != null) shape.enabled = true;
-			foreach (var box in _open[floor])
+			foreach (var box in _open)
 				if (box != null) box.enabled = true;
-			_hidden[floor].Clear();
-			_open[floor].Clear();
-			for (var i = _moved.Count - 1; i >= 0; i--)
-			{
-				var (thing, at, turn) = _moved[i];
-				if ((at.y > HotelPlan.FloorHeight * 0.9f ? 1 : 0) != floor) continue;
-				thing.SetPositionAndRotation(at, turn);
-				_moved.RemoveAt(i);
-			}
+			_hidden.Clear();
+			_open.Clear();
+			for (var i = _moved.Count - 1; i >= 0; i--) _moved[i].Thing.SetPositionAndRotation(_moved[i].At, _moved[i].Turn);
+			_moved.Clear();
 		}
 	}
 }

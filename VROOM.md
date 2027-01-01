@@ -1,17 +1,17 @@
 # A hotel from VRoom
 
-The hotel can be built like two projects of [VRoom](https://github.com/IT-Kamianets/VRoom), one for each floor. In the simulator: `Interior`, `VRoom`, `Design the hotel in VRoom`, paste the link or id of a project shared by link.
+The hotel can be built like a project of [VRoom](https://github.com/IT-Kamianets/VRoom), both floors from one link. In the simulator: `Interior`, `VRoom`, `Design the hotel in VRoom`, paste the link or id of a project shared by link.
 
-## Why one project for each floor
+## What is read
 
-A VRoom project keeps one floor: its outside walls, inner walls, doors, windows and furniture. The simulator reads nothing else. Floor 1 and floor 2 can be changed one at a time, and a floor without a project keeps the usual walls.
+A VRoom project keeps up to two floors: outside walls, inner walls, doors, windows, finishes and furniture. Both are read. Its roof and its stair are not drawn: the stair of the hotel stays at the back right. A project with one floor draws the first floor, and the second keeps the usual walls.
 
 ## What a project needs
 
 - At most 18 by 11.5 metres (the street side is the 18 metre one).
 - A closed outside wall. On the first floor, a front door in it (the widest door counts); it is turned to the street.
 - Bedrooms: rooms closed by walls, each with a door and a bed. Three on the first floor, seven on the second. Numbers go to the back rooms first, from left to right, then to the front rooms.
-- The back right corner stays free (4.5 metres wide, 4.5 deep): the stair of the hotel stands there, and the second floor arrives in front of it.
+- The stairs go in the back right corner, which stays free (4.5 metres wide, 4.5 deep): the stair of the hotel stands there.
 
 ## Furniture that the team uses
 
@@ -33,4 +33,4 @@ What a design does not have stays at the usual place, moved to the nearest free 
 
 ## For developers of VRoom and Assetra
 
-The catalog has no `hotel:*` tags yet, so names decide today. Adding the tags to hotel furniture, and furniture for a reception desk, a buffet, a linen cart and a tool cupboard, makes a design work without guessing. Several floors in one project would let a hotel be one link.
+The catalog has no `hotel:*` tags yet, so names decide today. Adding the tags to hotel furniture, and furniture for a reception desk, a buffet, a linen cart and a tool cupboard, makes a design work without guessing.

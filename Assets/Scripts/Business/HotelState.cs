@@ -185,8 +185,8 @@ namespace WebArtWork.Hotel
 		public List<string> OwnedStyles = new List<string>();
 		public List<string> Equipment = new List<string>();
 		public bool PowerCuts = true;
-		/// <summary>The VRoom projects the two floors are built like; null for the walls of the hotel.</summary>
-		public string Floor1Design, Floor2Design;
+		/// <summary>The VRoom project the hotel is built like; null for the walls of the hotel.</summary>
+		public string Design;
 		/// <summary>The last day somebody did by hand a walk, the books or a post.</summary>
 		public long WalkDay, BooksDay, PostDay;
 

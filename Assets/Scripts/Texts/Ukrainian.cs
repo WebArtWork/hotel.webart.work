@@ -737,13 +737,7 @@ namespace WebArtWork.Hotel
 			// ---- VRoom floors and the team panel ----
 			["Design the hotel in VRoom"] = "Оформити готель у VRoom",
 			["Now: the walls of the hotel"] = "Зараз: стіни готелю",
-			["Floor {0}"] = "Поверх {0}",
-			["Entrance, reception, kitchen and three bedrooms."] = "Вхід, рецепція, кухня і три номери.",
-			["Seven bedrooms and a corridor."] = "Сім номерів і коридор.",
 			["Usual walls"] = "Звичайні стіни",
-			["Look at the floor"] = "Подивитися на поверх",
-			["How to draw a floor"] = "Як намалювати поверх",
-			["One project for one floor, up to 18 by 11.5 metres.\nEvery bedroom has its own walls, a door and a bed.\nThe first floor has a front door, and a reception desk, a stove and tables.\nKeep the back right corner free: the stair stands there."] = "Один проєкт на один поверх, до 18 на 11,5 м.\nКожен номер має свої стіни, двері та ліжко.\nНа першому поверсі є вхідні двері, рецепція, плита і столи.\nЗалиште вільним дальній правий кут: там сходи.",
 			["This design is bigger than the hotel"] = "Цей дизайн більший за готель",
 			["The first floor needs three rooms with a bed, each with its own walls"] = "Першому поверху потрібні три кімнати з ліжком, кожна зі своїми стінами",
 			["The second floor needs seven rooms with a bed, each with its own walls"] = "Другому поверху потрібні сім кімнат із ліжком, кожна зі своїми стінами",
@@ -755,6 +749,12 @@ namespace WebArtWork.Hotel
 			["{0} of {1}"] = "{0} з {1}",
 			["Find people on {0}"] = "Знайти людей на {0}",
 			["People"] = "Люди",
+			["Now: your design on floor 1. The project has no second floor."] = "Зараз: ваш дизайн на 1 поверсі. У проєкті немає другого поверху.",
+			["Your hotel"] = "Ваш готель",
+			["One project of VRoom gives both floors."] = "Один проєкт VRoom дає обидва поверхи.",
+			["Look at floor {0}"] = "Подивитися на {0} поверх",
+			["How to draw the hotel"] = "Як намалювати готель",
+			["One project with two floors, up to 18 by 11.5 metres.\nEvery bedroom has its own walls, a door and a bed: three below, seven above.\nThe first floor has a front door, and a reception desk, a stove and tables.\nPut the stairs in the back right corner: the stair of the hotel stands there."] = "Один проєкт із двома поверхами, до 18 на 11,5 м.\nКожен номер має свої стіни, двері та ліжко: три внизу, сім нагорі.\nНа першому поверсі є вхідні двері, рецепція, плита і столи.\nПоставте сходи в дальньому правому куті: там стоять сходи готелю.",
 		};
 	}
 }

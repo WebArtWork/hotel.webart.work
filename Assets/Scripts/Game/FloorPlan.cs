@@ -29,18 +29,27 @@ namespace WebArtWork.Hotel
 		WalkMap _map;
 		readonly List<(Thing Kind, Vector2 At, Vector2 Front, Vector2 Size, float Top)> _things = new List<(Thing, Vector2, Vector2, Vector2, float)>();
 
-		/// <summary>The project moved into the walls of the hotel, or why it does not fit, in English.</summary>
-		public static (VRoomProject Project, string Problem) Fit(VRoomProject project, int floor)
+		/// <summary>
+		/// The project moved into the walls of the hotel with both its floors, or why it does not fit, in English. The front door of
+		/// the ground floor is turned to the street, and the second floor turns and moves with it.
+		/// </summary>
+		public static (VRoomProject Project, string Problem) Fit(VRoomProject project)
 		{
 			if (VRoomGeometry.Outline(project).Count < 3) return (null, "There is no room in this project yet");
-			if (floor == 0)
-			{
-				if (!VRoomGeometry.Entrance(project, out _, out _)) return (null, "The room needs a door in an outside wall");
-				project = VRoomGeometry.FaceStreet(project, Vector2.zero);
-			}
+			if (!VRoomGeometry.Entrance(project, out _, out _)) return (null, "The room needs a door in an outside wall");
+			project = VRoomGeometry.FaceStreet(project, Vector2.zero);
 			var size = VRoomGeometry.Bounds(project);
-			if (size.width > HotelPlan.HalfWidth * 2f + Spare || size.height > HotelPlan.Back - HotelPlan.Front + Spare) return (null, "This design is bigger than the hotel");
-			return (project.Placed(0f, -size.center.x, HotelPlan.Front - size.yMin), null);
+			project = project.Placed(0f, -size.center.x, HotelPlan.Front - size.yMin);
+			if (!Inside(project)) return (null, "This design is bigger than the hotel");
+			if (project.Upper != null && VRoomGeometry.Outline(project.Upper).Count < 3) project.Upper = null;
+			if (project.Upper != null && !Inside(project.Upper)) return (null, "This design is bigger than the hotel");
+			return (project, null);
+		}
+
+		static bool Inside(VRoomProject project)
+		{
+			var size = VRoomGeometry.Bounds(project);
+			return size.xMin >= -HotelPlan.HalfWidth - Spare && size.xMax <= HotelPlan.HalfWidth + Spare && size.yMin >= HotelPlan.Front - Spare && size.yMax <= HotelPlan.Back + Spare;
 		}
 
 		public static Thing KindOf(VRoomThing thing)

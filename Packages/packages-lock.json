@@ -166,7 +166,7 @@
       "hash": "aca6168d878a305cadc383824b2127a8ebb463b4"
     },
     "com.itkamianets.3d-unity-vroom": {
-      "version": "https://github.com/IT-Kamianets/3d-unity-vroom.git#v0.1.0",
+      "version": "https://github.com/IT-Kamianets/3d-unity-vroom.git#b877c056b07c92fc21b430255d900a4bd35d7de1",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -176,7 +176,7 @@
         "com.unity.modules.unitywebrequest": "1.0.0",
         "com.unity.modules.physics": "1.0.0"
       },
-      "hash": "bf49693b0d5a7576d52af1f451386c5204303b82"
+      "hash": "b877c056b07c92fc21b430255d900a4bd35d7de1"
     },
     "com.itkamianets.3d-unity-work": {
       "version": "https://github.com/IT-Kamianets/3d-unity-work.git#v0.3.0",

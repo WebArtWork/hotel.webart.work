@@ -12,7 +12,7 @@ The first simulator of this family: [Coffee Shop Business Simulator](https://git
 2. Choose a plan of [Hotel Upwork](https://hotelup.work): `CRM`. `Start` is free and has the calendar and requests from your website. `Pro` adds booking platforms, cleaning, messages and payments, `Enterprise` prices that follow the demand.
 3. Open the hotel: the button on the screen, or `CRM`, `Hotel`. It goes on by itself, also while the simulator is closed. You do everything yourself at first, but only for five hours a day: then you are tired, guests wait and rooms stay dirty.
 4. Hire people from [EduDB](https://edudb.webart.work/business/hotel): `Team`. Receptionists, housekeepers, cooks, a booking manager, a maintenance worker, a guide, an accountant and a marketing specialist, in three shifts.
-5. Design the hotel in [VRoom](https://github.com/IT-Kamianets/VRoom), one project for each floor: `Interior`, `VRoom`, paste the link of a project. [VROOM.md](VROOM.md) says what a project needs. `Interior` also has the style of the rooms, the place of the hotel and equipment such as a generator or a washing machine.
+5. Design the hotel in [VRoom](https://github.com/IT-Kamianets/VRoom), both floors in one project: `Interior`, `VRoom`, paste its link. [VROOM.md](VROOM.md) says what a project needs. `Interior` also has the style of the rooms, the place of the hotel and equipment such as a generator or a washing machine.
 6. Work yourself: `Work`, choose a role. In first person you meet guests, clean rooms, make breakfast, answer requests, repair what breaks, walk with guests, count the money or write a post. The owner does all of it. The team goes on with the rest.
 
 A day in the hotel goes from 7:00 to 7:00 and takes twelve minutes.

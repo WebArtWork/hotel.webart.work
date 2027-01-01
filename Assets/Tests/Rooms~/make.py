@@ -125,9 +125,18 @@ class Room:
         x, z = self.plan(u, v)
         self.put("finroom", [dict(x=float(x), z=float(z), **what)])
 
-    def save(self, name):
+    def save(self, name, upper=None):
+        """A second floor is written as VRoom writes it: the same parts with the prefix "upper-", and a stair."""
         objects = [dict(id="vroom-apartment", name=self.name, metadata=dict(properties=dict(vroom=self.root)))]
         objects += [dict(id=i, parentId=p, name=n, metadata=dict(properties=dict(vroom=d))) for i, p, d, n in self.parts]
+        if upper:
+            above = {k: v for k, v in upper.root.items() if k != "floors"}
+            objects.append(dict(id="vroom-upper", parentId="vroom-apartment", name="2", metadata=dict(properties=dict(vroom=dict(part="upper", **above)))))
+            for i, p, d, n in upper.parts:
+                parent = "vroom-upper" if p == "vroom-apartment" else "upper-" + p
+                objects.append(dict(id="upper-" + i, parentId=parent, name=n, metadata=dict(properties=dict(vroom=dict(d, part="upper-" + d["part"])))))
+            stairs = dict(part="stairs", shape=0, x=15.9, z=8.5, angle=0.0, width=1.5)
+            objects.append(dict(id="stairs", parentId="vroom-apartment", name="Stairs", metadata=dict(properties=dict(vroom=stairs))))
         scene = dict(schemaVersion="1.0.0", sceneId=self.project, objects=objects)
         fields = dict(name=self.name, ownerUid="nobody", listingId="", scene=scene, revision=7, app="vroom")
         document = dict(name="projects/vroom-8ef42/databases/(default)/documents/vroom_projects/" + self.project, fields={k: typed(v) for k, v in fields.items()})
@@ -161,7 +170,7 @@ bedroom("room", "0" * 31 + "1", 4.2)
 bedroom("big", "0" * 31 + "2", 20.0)
 
 
-def floor(name, project, ground):
+def floor(project, ground):
     """A whole floor of the hotel: bedrooms behind inner walls, each with its door and its bed."""
     room = Room(project, "Поверх", 18.0, 11.5, 0, finFloor="f-lam-oak", finWall="w-p-milk")
     back = [(0.0, 4.5), (4.5, 9.0), (9.0, 13.5)]
@@ -186,9 +195,12 @@ def floor(name, project, ground):
             room.piece("desk", left + 2.9, 3.9, 180)
         for u in (4.5, 9.0, 13.5):
             room.inner(u, 0.0, u, 4.5)
-    room.save(name)
+    return room
 
 
-floor("floor1", "0" * 31 + "3", True)
-floor("floor2", "0" * 31 + "4", False)
+ground = floor("0" * 31 + "3", True)
+ground.save("floor1")
+two = floor("0" * 31 + "4", True)
+two.save("house", floor("0" * 31 + "4", False))
+
 catalog()

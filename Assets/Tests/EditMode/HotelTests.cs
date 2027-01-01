@@ -115,12 +115,12 @@ namespace WebArtWork.Hotel.Tests
 			try
 			{
 				var hotel = New(10, "pro", Everybody);
-				hotel.SetDesign(0, "abc");
+				hotel.SetDesign("abc");
 				hotel.Advance(Day * 5 + 300);
 				Assert.IsTrue(new HotelSave(folder).Write(hotel.State));
 				var back = new Hotel(new HotelSave(folder).LoadOrNew());
 				Assert.AreEqual(JsonConvert.SerializeObject(hotel.State), JsonConvert.SerializeObject(back.State));
-				Assert.AreEqual("abc", back.DesignOf(0));
+				Assert.AreEqual("abc", back.State.Design);
 				hotel.Advance(Day * 3);
 				back.Advance(Day * 3);
 				Assert.AreEqual(JsonConvert.SerializeObject(hotel.State), JsonConvert.SerializeObject(back.State));

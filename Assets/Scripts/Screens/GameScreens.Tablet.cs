@@ -626,7 +626,7 @@ namespace WebArtWork.Hotel
 		// ---- Rooms ----
 
 		int _room;
-		readonly string[] _designs = { "", "" };
+		string _design = "";
 
 		void Rooms(RectTransform page)
 		{
@@ -668,37 +668,44 @@ namespace WebArtWork.Hotel
 			_kit.Button(card, "Look at the room", 24, 160, 562, 64, UiKit.Look.Accent, () => LookAt(_room), 24).name = "LookAt";
 			// The hotel is drawn in its own program.
 			var software = SoftwareLibrary.Interiors;
-			var floor = Catalog.Place(_room).Floor;
 			var vroom = _kit.Card("VRoom", card, 16, 250, 578, 236, CrmLook.Soft);
 			_kit.Picture(vroom, "Logo", software.Logo, 18, 18, 76);
 			_kit.Raw(vroom, software.Name, 112, 18, 300, 40, 28, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-			_kit.Text(vroom, DesignState(floor), 112, 58, 450, 56, 20, UiKit.Colours.Muted);
+			_kit.Text(vroom, DesignState(), 112, 58, 450, 56, 20, UiKit.Colours.Muted);
 			_kit.Button(vroom, "Design the hotel in VRoom", 20, 140, 538, 68, UiKit.Look.Primary, () => Go(Apps.Designs), 24).name = "OpenVRoom";
 		}
 
-		string DesignState(int floor) => Hotel.DesignOf(floor) == null ? "Now: the walls of the hotel" : Game.Designs.IsLoading(floor) ? "The design is loading" : Game.Designs.ProblemOf(floor) ?? "Now: your design from VRoom";
+		string DesignState()
+		{
+			if (Hotel.State.Design == null) return "Now: the walls of the hotel";
+			if (Game.Designs.IsLoading) return "The design is loading";
+			if (Game.Designs.Problem != null) return Game.Designs.Problem;
+			return Game.Designs.IsShown(1) ? "Now: your design from VRoom" : "Now: your design on floor 1. The project has no second floor.";
+		}
 
-		/// <summary>VRoom: a floor of the hotel is built like the project that somebody drew there.</summary>
+		/// <summary>VRoom: the hotel is built like the project that somebody drew there, both floors at once.</summary>
 		void RoomDesign(RectTransform page)
 		{
 			HeadOf(page, SoftwareLibrary.Interiors, Apps.Designs);
+			var card = _kit.Card("Design", page, Pad, 122, 1144, 396, Color.white);
+			_kit.Text(card, "Your hotel", 24, 14, 700, 44, 30, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
+			_kit.Text(card, "One project of VRoom gives both floors.", 24, 62, 1090, 34, 21, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
+			_kit.Input(card, "Design", "Link or id of the project", _design, 24, 110, 1096, 60, 21, text => _design = text);
+			_kit.Button(card, "Use this design", 24, 186, 540, 60, UiKit.Look.Primary, () => Game.Do(_ => Game.Designs.Use(_design)), 22).name = "UseDesign";
+			var usual = _kit.Button(card, "", 580, 186, 540, 60, UiKit.Look.Quiet, () => Game.Do(hotel => hotel.SetDesign(null)), 22);
+			UiKit.SetState(usual, Hotel.State.Design != null, UiKit.Look.Quiet, "Usual walls");
+			usual.name = "Usual";
+			_kit.Text(card, DesignState(), 24, 258, 1096, 44, 20, Game.Designs.Problem != null ? UiKit.Colours.Danger : UiKit.Colours.Muted, TextAnchor.UpperLeft, true);
 			for (var i = 0; i < HotelPlan.Floors; i++)
 			{
 				var floor = i;
-				var card = _kit.Card("Design", page, Pad + i * 578, 122, 566, 396, Color.white);
-				_kit.Raw(card, Say.It("Floor {0}", floor + 1), 24, 14, 520, 44, 30, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-				_kit.Text(card, floor == 0 ? "Entrance, reception, kitchen and three bedrooms." : "Seven bedrooms and a corridor.", 24, 62, 520, 34, 21, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
-				_kit.Input(card, "Design " + (floor + 1), "Link or id of the project", _designs[floor], 24, 110, 518, 60, 21, text => _designs[floor] = text);
-				_kit.Button(card, "Use this design", 24, 186, 254, 60, UiKit.Look.Primary, () => Game.Do(_ => Game.Designs.Use(floor, _designs[floor])), 22).name = "UseDesign " + (floor + 1);
-				var usual = _kit.Button(card, "", 288, 186, 254, 60, UiKit.Look.Quiet, () => Game.Do(hotel => hotel.SetDesign(floor, null)), 22);
-				UiKit.SetState(usual, Hotel.DesignOf(floor) != null, UiKit.Look.Quiet, "Usual walls");
-				usual.name = "Usual " + (floor + 1);
-				_kit.Text(card, DesignState(floor), 24, 258, 520, 58, 20, Game.Designs.ProblemOf(floor) != null ? UiKit.Colours.Danger : UiKit.Colours.Muted, TextAnchor.UpperLeft, true);
-				_kit.Button(card, "Look at the floor", 24, 320, 518, 58, UiKit.Look.Accent, () => { App = null; Section = Section.None; Game.Look(floor); Rebuild(); }, 23).name = "Look " + (floor + 1);
+				var look = _kit.Button(card, "", 24 + i * 556, 320, 540, 58, UiKit.Look.Accent, () => { App = null; Section = Section.None; Game.Look(floor); Rebuild(); }, 23);
+				UiKit.Raw(look, Say.It("Look at floor {0}", floor + 1));
+				look.name = "Look " + (floor + 1);
 			}
 			var how = _kit.Card("How", page, Pad, 536, 1144, 284, Color.white);
-			_kit.Text(how, "How to draw a floor", 24, 12, 700, 40, 27, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-			_kit.Text(how, "One project for one floor, up to 18 by 11.5 metres.\nEvery bedroom has its own walls, a door and a bed.\nThe first floor has a front door, and a reception desk, a stove and tables.\nKeep the back right corner free: the stair stands there.", 24, 60, 1090, 210, 23, UiKit.Colours.Ink, TextAnchor.UpperLeft);
+			_kit.Text(how, "How to draw the hotel", 24, 12, 700, 40, 27, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
+			_kit.Text(how, "One project with two floors, up to 18 by 11.5 metres.\nEvery bedroom has its own walls, a door and a bed: three below, seven above.\nThe first floor has a front door, and a reception desk, a stove and tables.\nPut the stairs in the back right corner: the stair of the hotel stands there.", 24, 60, 1090, 210, 23, UiKit.Colours.Ink, TextAnchor.UpperLeft);
 		}
 
 		/// <summary>Puts the tablet away and brings the camera over a room.</summary>
