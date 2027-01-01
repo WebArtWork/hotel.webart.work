@@ -22,6 +22,7 @@ namespace WebArtWork.Hotel
 		public DayLight DayLight;
 		public WeatherView Weather;
 		public AutoUpdater Updater;
+		public HotelSounds Sounds;
 		public PersonView PersonPrefab;
 		public Material Basis;
 		public HotelBuilding Building;
@@ -132,6 +133,7 @@ namespace WebArtWork.Hotel
 		{
 			var problem = decision(Hotel);
 			if (problem != null) Told?.Invoke(Say.It(problem), false);
+			Sounds.Play(problem == null ? HotelSound.Click : HotelSound.No);
 			Save();
 			Changed?.Invoke();
 			return problem == null;
@@ -175,8 +177,12 @@ namespace WebArtWork.Hotel
 		// ---- What happens ----
 
 		void IHotelListener.Booked(Booking booking) { }
-		void IHotelListener.Came(Booking booking) { }
-		void IHotelListener.CheckedIn(Booking booking) => Paid?.Invoke(booking.Price, HotelPlan.DeskAt + Vector3.up * 1.6f);
+		void IHotelListener.Came(Booking booking) => Sounds.Play(HotelSound.DoorBell);
+		void IHotelListener.CheckedIn(Booking booking)
+		{
+			Sounds.Play(HotelSound.Coin);
+			Paid?.Invoke(booking.Price, HotelPlan.DeskAt + Vector3.up * 1.6f);
+		}
 		void IHotelListener.Left(Booking booking) { }
 		void IHotelListener.TurnedAway(Booking booking) => Told?.Invoke(Say.It("{0} waited too long and went away", Say.It(booking.Name)), false);
 		void IHotelListener.Cleaned(Room room) { }
@@ -185,6 +191,7 @@ namespace WebArtWork.Hotel
 		void IHotelListener.Reviewed(Review review) { }
 		void IHotelListener.DayEnded(Ledger day)
 		{
+			Sounds.Play(HotelSound.DayEnd);
 			Told?.Invoke(Say.It("Day finished: {0}", ITKamianets.Engine.SimUi.UiKit.Signed(day.Profit)), day.Profit >= 0);
 			Changed?.Invoke();
 		}

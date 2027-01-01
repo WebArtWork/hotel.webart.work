@@ -106,6 +106,9 @@ namespace WebArtWork.Hotel
 				case RoleIds.Cook: return WorkPlaces.Of(Place.Buffet);
 				case RoleIds.Manager: return WorkPlaces.Of(Place.Office);
 				case RoleIds.Maintenance: return WorkPlaces.Of(Place.Tools);
+				case RoleIds.Guide:
+				case RoleIds.Accountant:
+				case RoleIds.Marketing: return WorkPlaces.Of(Place.Office);
 				// The owner comes in from the street and sees the desk.
 				default: return new WorkPlace(Place.Guest, 0, HotelPlan.DeskAt + Vector3.up * 1.2f, new Vector3(2.4f, 0f, -3.6f));
 			}

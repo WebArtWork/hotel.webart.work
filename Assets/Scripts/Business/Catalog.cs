@@ -6,7 +6,7 @@ namespace WebArtWork.Hotel
 	/// <summary>Ids go into the save: never rename one.</summary>
 	public static class RoleIds
 	{
-		public const string Owner = "owner", Receptionist = "receptionist", Housekeeper = "housekeeper", Cook = "cook", Manager = "booking-manager", Maintenance = "maintenance";
+		public const string Owner = "owner", Receptionist = "receptionist", Housekeeper = "housekeeper", Cook = "cook", Manager = "booking-manager", Maintenance = "maintenance", Guide = "guide", Accountant = "accountant", Marketing = "marketing";
 	}
 
 	public static class KindIds
@@ -96,6 +96,9 @@ namespace WebArtWork.Hotel
 			new Role { Id = RoleIds.Cook, Name = "Cook", Wage = 950, Shifts = new[] { 0 }, Limit = 2, Duties = "Makes breakfast from 7:00 to 10:00", Effect = "Breakfast earns money and good reviews" },
 			new Role { Id = RoleIds.Manager, Name = "Booking manager", Wage = 1150, Shifts = new[] { 0 }, Limit = 1, Duties = "Answers requests and looks after prices", Effect = "More guests book directly, without a commission" },
 			new Role { Id = RoleIds.Maintenance, Name = "Maintenance worker", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Repairs what breaks and checks the rooms", Effect = "Less breaks, and no master from outside is needed" },
+			new Role { Id = RoleIds.Guide, Name = "Guide", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Shows guests the town and tells its history", Effect = "Guests pay for walks" },
+			new Role { Id = RoleIds.Accountant, Name = "Accountant", Wage = 500, Shifts = new[] { 0 }, Limit = 1, Duties = "Counts money, pays bills and taxes", Effect = "Light, water, linen and food cost less" },
+			new Role { Id = RoleIds.Marketing, Name = "Marketing specialist", Wage = 700, Shifts = new[] { 0 }, Limit = 1, Duties = "Writes about the hotel and watches what brings guests", Effect = "More people ask for a room" },
 		};
 
 		public static readonly double[] PriceFactors = { 0.85, 1, 1.18 };

@@ -128,6 +128,13 @@
       },
       "hash": "7787be0538a0f0ab7690ac3ef04f125a439fb535"
     },
+    "com.itkamianets.3d-unity-synth": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-synth.git#v0.1.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "b8dbb92bbeeba4957fc2ef206ee234c2ec73edd4"
+    },
     "com.itkamianets.3d-unity-topdown-camera": {
       "version": "https://github.com/IT-Kamianets/3d-unity-topdown-camera.git#v0.2.0",
       "depth": 0,

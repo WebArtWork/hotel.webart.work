@@ -45,6 +45,7 @@ namespace WebArtWork.Hotel.EditorTools
 			game.PersonPrefab = PersonBuilder.Build(SoftwareLibrary.Hotel.Theme.Primary);
 			game.Basis = ShapeKit.Paint(UiKit.Colours.Cream);
 			game.Updater = root.AddComponent<AutoUpdater>();
+			game.Sounds = root.AddComponent<HotelSounds>();
 			var lens = Lens();
 			var sun = StreetBuilder.Sun();
 			game.DayLight = sun.gameObject.AddComponent<DayLight>();

@@ -29,6 +29,7 @@ namespace WebArtWork.Hotel
 		public const float InnerWall = 1.15f;
 		/// <summary>The stair goes up from the back to the front.</summary>
 		public const float StairX = 6.9f, StairHalf = 0.75f, StairLow = 5.7f, StairHigh = 2f;
+		public const int Floors = 2;
 		const float PassX = 8.4f, LobbyX = 2.6f, DoorX = 2.6f;
 
 		static float Height(int floor) => floor * FloorHeight;
@@ -72,6 +73,8 @@ namespace WebArtWork.Hotel
 		public static Spot Kitchen(int index) => new Spot(new Vector3(-5.4f - index * 1.2f, 0f, -0.35f), 180f, 0, new Vector3(-4f, 0f, -0.35f), new Vector3(-4f, 0f, Corridor));
 		public static Spot Office => InLobby(7.7f, -0.9f, 180f);
 		public static Spot Owner => InLobby(1.3f, -0.6f, 180f);
+		/// <summary>Where the guide, the accountant and the marketing specialist stand.</summary>
+		public static Spot Others(int index) => InLobby(0.6f - index * 0.9f, -3.5f, 180f);
 		public static Spot Waiting(int index) => InLobby(5.4f + index * 0.9f, -3.4f, 180f);
 		/// <summary>Six seats at three tables.</summary>
 		public static Spot Table(int index)

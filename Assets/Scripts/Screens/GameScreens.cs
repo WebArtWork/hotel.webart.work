@@ -19,14 +19,16 @@ namespace WebArtWork.Hotel
 
 		/// <summary>The app that is open on the tablet; null when it is put away.</summary>
 		public string App { get; private set; }
-		public bool SettingsOpen { get; private set; }
 
 		UiKit _kit;
 		Floaters _floaters;
 		RectTransform _safe, _panel, _task, _bar;
 		readonly RectTransform[] _cards = new RectTransform[3];
 		Text _cash, _today, _clock, _date, _rating, _rooms, _taskText;
-		Button _doors, _floor, _work, _device, _settings;
+		Button _floor;
+		RectTransform _closed;
+		readonly Dictionary<Section, Button> _nav = new Dictionary<Section, Button>();
+		Button _work, _device;
 		Tablet _tablet;
 		float _next;
 		readonly Queue<(string Text, bool Good)> _news = new Queue<(string, bool)>();
@@ -38,7 +40,7 @@ namespace WebArtWork.Hotel
 		{
 			// Night blue and gold: the colours of the icon.
 			(UiKit.Colours.Brand, UiKit.Colours.BrandDark, UiKit.Colours.Amber) = (CrmTheme.Hex(0x24344D), CrmTheme.Hex(0x182438), CrmTheme.Hex(0xE3A83B));
-			_kit = new UiKit { Program = () => Apps.ProgramOf(App) };
+			_kit = new UiKit { Program = () => Apps.ProgramOf(App ?? PanelApp) };
 			AddIcons();
 			UiBuilder.EnsureEventSystem(transform);
 			var canvas = UiBuilder.CreateCanvas(transform, "Screens");
@@ -72,17 +74,21 @@ namespace WebArtWork.Hotel
 			_taskText = _kit.Raw(_task, "", 20, 0, 660, 62, 25, UiKit.Colours.Cream, TextAnchor.MiddleCenter, true, false);
 
 			(_cards[0], _cards[1], _cards[2]) = (money, clock, rating);
-			var bar = _bar = Anchor(_kit.Card("Places", _safe, 0, 0, 1200, 96, UiKit.Colours.Cream), new Vector2(0.5f, 0f), new Vector2(0f, 20f));
-			_doors = _kit.Button(bar, "", 10, 12, 270, 72, UiKit.Look.Accent, () => Game.Do(h => h.SetOpen(!h.State.Open)), 27);
-			_doors.name = "Doors";
-			_floor = _kit.Button(bar, "", 290, 12, 230, 72, UiKit.Look.Quiet, () => Game.Look(1 - Game.Building.Floor), 27);
+			var bar = _bar = Anchor(_kit.Card("Places", _safe, 0, 0, 1138, 96, UiKit.Colours.Cream), new Vector2(0.5f, 0f), new Vector2(0f, 20f));
+			Button Place(int index, string text, string name, UiKit.Look look, Action press)
+			{
+				var button = _kit.Button(bar, text, 10 + index * 188, 12, 178, 72, look, press, 27);
+				button.name = name;
+				return button;
+			}
+			_work = Place(0, "Work", "Work", UiKit.Look.Quiet, () => OpenWork(!WorkOpen));
+			_nav[Section.Team] = Place(1, "Team", "Team", UiKit.Look.Quiet, () => OpenSection(Section == Section.Team ? Section.None : Section.Team));
+			_nav[Section.Crm] = Place(2, "CRM", "CRM", UiKit.Look.Quiet, () => OpenSection(Section == Section.Crm ? Section.None : Section.Crm));
+			_nav[Section.Interior] = Place(3, "Interior", "Interior", UiKit.Look.Quiet, () => OpenSection(Section == Section.Interior ? Section.None : Section.Interior));
+			_device = Place(4, "Tablet", "Tablet", UiKit.Look.Quiet, () => OpenApp(App == null ? Apps.Overview : null));
+			_nav[Section.Settings] = Place(5, "Settings", "Settings", UiKit.Look.Quiet, () => OpenSettings(!SettingsOpen));
+			_floor = _kit.Button(_safe, "", 24, 144, 250, 66, UiKit.Look.Quiet, () => Game.Look((Game.Building.Floor + 1) % HotelPlan.Floors), 25);
 			_floor.name = "Floor";
-			_work = _kit.Button(bar, "Work", 530, 12, 210, 72, UiKit.Look.Primary, () => OpenWork(!WorkOpen), 27);
-			_work.name = "Work";
-			_device = _kit.Button(bar, "Tablet", 750, 12, 220, 72, UiKit.Look.Quiet, () => OpenApp(App == null ? Apps.Overview : null), 27);
-			_device.name = "Tablet";
-			_settings = _kit.Button(bar, "Settings", 980, 12, 210, 72, UiKit.Look.Quiet, () => OpenSettings(!SettingsOpen), 25);
-			_settings.name = "Settings";
 
 			BeginPlay(canvas.transform);
 			Game.Changed += Rebuild;
@@ -101,18 +107,10 @@ namespace WebArtWork.Hotel
 		public void OpenApp(string app)
 		{
 			App = app;
-			SettingsOpen = WorkOpen = false;
-			_summary = null;
-			if (Game.Play.Playing) Game.Play.OnDevice = app != null;
-			Rebuild();
-		}
-
-		public void OpenSettings(bool open)
-		{
-			SettingsOpen = open;
+			Section = Section.None;
 			WorkOpen = false;
 			_summary = null;
-			App = null;
+			if (Game.Play.Playing) Game.Play.OnDevice = app != null;
 			Rebuild();
 		}
 
@@ -121,12 +119,12 @@ namespace WebArtWork.Hotel
 		{
 			var s = hotel.State;
 			if (s.Rooms.Count == 0) return "Furnish your first rooms: Tablet, Rooms";
-			if (hotel.Program == null) return "Choose a plan of Hotel Upwork: Tablet, Plans";
-			if (!s.Open) return s.ClosedReason == Hotel.OutOfMoney ? "The money is over. Settings: start again" : "Everything is ready: open the hotel";
+			if (hotel.Program == null) return "Choose a plan of Hotel Upwork: CRM";
+			if (!s.Open) return s.ClosedReason == Hotel.OutOfMoney ? "The money is over. Settings: start over" : "Everything is ready: open the hotel";
 			var line = 0;
 			foreach (var booking in s.Bookings)
 				if (booking.Stage == Stage.Waiting) line++;
-			if (hotel.OwnerIsTired && s.Team.Count == 0) return "You are tired. Hire somebody: Tablet, EduDB";
+			if (hotel.OwnerIsTired && s.Team.Count == 0) return "You are tired. Hire somebody: Team";
 			if (line >= 3 && hotel.Count(RoleIds.Receptionist) == 0) return "Guests wait at the desk: you need a receptionist";
 			var dirty = 0;
 			foreach (var room in s.Rooms)
@@ -140,52 +138,36 @@ namespace WebArtWork.Hotel
 			if (_panel != null) Destroy(_panel.gameObject);
 			if (_tablet != null) Destroy(_tablet.Body.gameObject);
 			if (_phone != null) Destroy(_phone.Body.gameObject);
+			if (_closed != null) Destroy(_closed.gameObject);
+			_closed = null;
 			_panel = null;
+			_update = null;
 			_tablet = null;
 			_phone = null;
 			var playing = Game.Play.Playing;
 			_pad.gameObject.SetActive(!playing);
-			UiKit.SetState(_doors, true, Hotel.State.Open ? UiKit.Look.Quiet : UiKit.Look.Accent, Hotel.State.Open ? "Close the hotel" : "Open the hotel");
-			UiKit.SetState(_floor, true, UiKit.Look.Quiet, Game.Building.Floor == 0 ? "Go to floor 2" : "Go to floor 1");
+			UiKit.SetState(_floor, true, UiKit.Look.Quiet, Say.It("Go to floor {0}", (Game.Building.Floor + 1) % HotelPlan.Floors + 1));
+			_floor.gameObject.SetActive(App == null && !playing);
 			UiKit.SetState(_device, true, UiKit.Look.Quiet, "Tablet");
-			UiKit.SetState(_work, true, UiKit.Look.Primary, "Work");
-			UiKit.SetState(_settings, true, UiKit.Look.Quiet, "Settings");
+			UiKit.SetState(_work, true, WorkOpen ? UiKit.Look.Primary : UiKit.Look.Quiet, "Work");
+			foreach (var pair in _nav) UiKit.SetState(pair.Value, true, pair.Key == Section ? UiKit.Look.Primary : UiKit.Look.Quiet, pair.Key == Section.Crm ? "CRM" : pair.Key.ToString());
 			// The tablet needs the whole screen: nothing of the game looks out from behind it.
 			_bar.gameObject.SetActive(App == null && !playing);
 			foreach (var card in _cards) card.gameObject.SetActive(App == null);
-			if (SettingsOpen) Settings();
+			if (Section != Section.None) Panel();
 			if (WorkOpen) WorkList();
 			if (_summary != null) Summary();
 			if (App != null && playing && !RoleDevices.HasTablet(Game.Play.RoleId)) ShowPhone();
 			else if (App != null) ShowTablet();
-			ShowNumbers();
-		}
-
-		void Settings()
-		{
-			_panel = Anchor(_kit.Card("Panel", _safe, 0, 0, 640, 560, UiKit.Colours.Cream), new Vector2(0.5f, 0.5f), Vector2.zero);
-			_kit.Text(_panel, "Settings", 32, 18, 500, 52, 38, UiKit.Colours.Brand, TextAnchor.MiddleLeft, true, false);
-			_kit.Text(_panel, "Language", 32, 90, 300, 44, 28, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true);
-			_kit.Button(_panel, "English", 32, 146, 280, 64, Say.Language == Language.English ? UiKit.Look.Primary : UiKit.Look.Quiet, () => Game.ChooseLanguage(Language.English)).name = "English";
-			_kit.Button(_panel, "Українська", 328, 146, 280, 64, Say.Language == Language.Ukrainian ? UiKit.Look.Primary : UiKit.Look.Quiet, () => Game.ChooseLanguage(Language.Ukrainian)).name = "Ukrainian";
-			_kit.Text(_panel, "Start again", 32, 246, 560, 44, 28, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true);
-			_kit.Text(_panel, "A new hotel with an empty building. The one of now is gone for ever.", 32, 290, 576, 64, 22, UiKit.Colours.Muted);
-			Button again = null;
-			var sure = false;
-			again = _kit.Button(_panel, "Start again", 32, 366, 576, 64, UiKit.Look.Quiet, () =>
+			// A closed hotel says so, with the one button that matters.
+			if (!Hotel.State.Open && Section == Section.None && App == null && !playing && !WorkOpen && _summary == null && Hotel.Program != null && Hotel.WhyNotOpen == null)
 			{
-				if (sure)
-				{
-					Game.StartAgain();
-					OpenSettings(false);
-					return;
-				}
-				sure = true;
-				UiKit.SetState(again, true, UiKit.Look.Danger, "Press again to lose this hotel");
-			});
-			again.name = "Again";
-			_kit.Raw(_panel, GameInfo.Name + " " + GameInfo.Version, 32, 446, 576, 30, 20, UiKit.Colours.Muted);
-			_kit.Button(_panel, "Close", 32, 484, 576, 56, UiKit.Look.Accent, () => OpenSettings(false)).name = "Close";
+				_closed = Anchor(_kit.Card("ClosedHotel", _safe, 0, 0, 560, 156, UiKit.Colours.Cream), new Vector2(0.5f, 0f), new Vector2(0f, 136f));
+				_kit.Text(_closed, "The hotel is closed", 20, 10, 520, 48, 32, UiKit.Colours.Brand, TextAnchor.MiddleCenter, true, false);
+				var open = _kit.Button(_closed, "Open the hotel", 130, 70, 300, 70, UiKit.Look.Accent, () => Game.Do(h => h.SetOpen(true)), 28);
+				open.name = "OpenDoors";
+			}
+			ShowNumbers();
 		}
 
 		void Update()
@@ -196,11 +178,11 @@ namespace WebArtWork.Hotel
 				if (App != null) OpenApp(null);
 				else if (Game.Play.Playing) Game.Play.Paused = !Game.Play.Paused;
 				else if (WorkOpen || _summary != null) OpenWork(false);
-				else OpenSettings(!SettingsOpen);
+				else OpenSection(Section == Section.None ? Section.Settings : Section.None);
 			}
 			if (Game.Play.Playing && App == null && input.Player.ToggleView.WasPressedThisFrame()) TakeDevice();
 			_play.Update();
-			_floaters.Update(App == null && !SettingsOpen && !WorkOpen && _summary == null ? Seen() : (IReadOnlyList<NameTag>)Array.Empty<NameTag>());
+			_floaters.Update(App == null && Section == Section.None && !WorkOpen && _summary == null ? Seen() : (IReadOnlyList<NameTag>)Array.Empty<NameTag>());
 			if (_news.Count > 0 && Time.unscaledTime >= _nextNews)
 			{
 				var (text, good) = _news.Dequeue();
@@ -210,7 +192,8 @@ namespace WebArtWork.Hotel
 			if (Time.unscaledTime < _next) return;
 			_next = Time.unscaledTime + 0.25f;
 			ShowNumbers();
-			if (_live != null && (_tablet != null || _phone != null)) _kit.Crm(true, () => _live());
+			ShowUpdate();
+			if (_live != null && (_tablet != null || _phone != null || _panel != null)) _kit.Crm(true, () => _live());
 		}
 
 		readonly List<NameTag> _seen = new List<NameTag>();
@@ -239,7 +222,7 @@ namespace WebArtWork.Hotel
 			UiBuilder.SetText(_date, Hotel.DateNow + ", " + Say.It(s.Open ? "Open" : "Closed"));
 			UiBuilder.SetText(_rating, GameTexts.Stars(s.Rating));
 			UiBuilder.SetText(_rooms, Say.It("Rooms taken: {0} of {1}", Hotel.Occupied, s.Rooms.Count));
-			var step = App == null && !SettingsOpen && !WorkOpen && _summary == null && !Game.Play.Playing ? NextStep(Hotel) : null;
+			var step = App == null && Section == Section.None && !WorkOpen && _summary == null && !Game.Play.Playing ? NextStep(Hotel) : null;
 			_task.gameObject.SetActive(step != null);
 			if (step != null) UiBuilder.SetText(_taskText, Say.It(step));
 			_tablet?.ShowTime(Hotel.ClockHours);

@@ -166,7 +166,7 @@ namespace WebArtWork.Hotel
 		{
 			booking.Stage = Stage.Left;
 			State.Today.Departures++;
-			State.Today.Laundry += Catalog.LaundryStay;
+			State.Today.Laundry += Catalog.LaundryStay * LaundryPart;
 			var room = RoomOf(booking.Room);
 			room.Cleaning = Cleaning.Dirty;
 			room.WorkLeft = Ticks(CleanMinutes);
@@ -246,7 +246,9 @@ namespace WebArtWork.Hotel
 			{
 				var number = Day * 1000 + room.Number;
 				if (Day <= 3 || room.Broken != null || WasChecked(room) || Luck(number, 140) >= chance) continue;
-				room.Broken = BreakIds.All[(int)(Luck(number, 141) * BreakIds.All.Length)];
+				var what = BreakIds.All[(int)(Luck(number, 141) * BreakIds.All.Length)];
+				if (what == BreakIds.Lock && Owns(EquipmentIds.Locks) || what == BreakIds.Heating && Owns(EquipmentIds.Boiler) && Luck(number, 181) < 0.7) continue;
+				room.Broken = what;
 				room.RepairLeft = Ticks(RepairMinutes);
 				listener?.Broke(room);
 			}

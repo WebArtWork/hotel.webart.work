@@ -27,9 +27,12 @@ namespace WebArtWork.Hotel
 				// Only a hotel with a good name can ask for more.
 				var price = State.PriceLevel == 0 ? 1.18 : State.PriceLevel == 2 ? Math.Max(0.45, Math.Min(0.92, 0.45 + 0.47 * (State.Rating - 3) / 1.7)) : 1.0;
 				var known = 0.12 + Math.Pow(name, 1.8);
-				return RequestsADay * price * known * ChannelsOpen;
+				return RequestsADay * price * known * ChannelsOpen * Place.Demand * Style.Appeal * Advertised;
 			}
 		}
+
+		/// <summary>A specialist writes about the hotel every day; a post made by hand works for three days.</summary>
+		double Advertised => Count(RoleIds.Marketing) > 0 || State.PostDay > 0 && Day < State.PostDay + 3 ? 1.12 : 1;
 
 		/// <summary>The phone and the street are always there. The website needs the program, platforms its Pro plan.</summary>
 		double ChannelsOpen => 0.34 + (Has(Parts.Requests) ? 0.26 : 0) + (Has(Parts.Channels) ? 0.48 : 0) + (Count(RoleIds.Manager) > 0 ? 0.20 : 0) + (Here(RoleIds.Receptionist) > 0 ? 0.12 : 0);
@@ -170,8 +173,8 @@ namespace WebArtWork.Hotel
 				places -= booking.People;
 				booking.Breakfasts++;
 				State.Today.Breakfast += Catalog.BreakfastPrice * booking.People;
-				State.Today.Food += Catalog.BreakfastFood * booking.People;
-				State.Cash += (Catalog.BreakfastPrice - Catalog.BreakfastFood) * booking.People;
+				State.Today.Food += FoodPrice * booking.People;
+				State.Cash += (Catalog.BreakfastPrice - FoodPrice) * booking.People;
 			}
 		}
 

@@ -14,7 +14,7 @@ namespace WebArtWork.Hotel.Tests
 	/// <summary>Working in a role in the real scene, in first person.</summary>
 	public sealed partial class GameTests
 	{
-		static readonly string[] AllRoles = { RoleIds.Owner, RoleIds.Receptionist, RoleIds.Housekeeper, RoleIds.Cook, RoleIds.Manager, RoleIds.Maintenance };
+		static readonly string[] AllRoles = { RoleIds.Owner, RoleIds.Receptionist, RoleIds.Housekeeper, RoleIds.Cook, RoleIds.Manager, RoleIds.Maintenance, RoleIds.Guide, RoleIds.Accountant, RoleIds.Marketing };
 
 		/// <summary>Every task of a role once: its texts fit, its questions stand on the screen, and it has an end.</summary>
 		[UnityTest]
@@ -83,7 +83,7 @@ namespace WebArtWork.Hotel.Tests
 			CheckTexts("Summary", language);
 			yield return Shot("73-" + role + "-" + language);
 			yield return Press("Close");
-			Assert.IsNotNull(Find("Doors"));
+			Assert.IsNotNull(Find("Work"));
 		}
 
 		/// <summary>The most important work: a guest comes in and gets a key, another one gives it back.</summary>

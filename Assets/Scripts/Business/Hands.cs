@@ -9,9 +9,10 @@ namespace WebArtWork.Hotel
 	public static class Skills
 	{
 		public static readonly Skill CheckIn = Of("check-in", "Check-in"), CheckOut = Of("check-out", "Check-out"), Call = Of("call", "Phone bookings"), Clean = Of("clean", "Cleaning a room"), Tidy = Of("tidy", "Details of a room"),
-			Breakfast = Of("breakfast", "Breakfast dishes"), Request = Of("request", "Requests from the website"), Answer = Of("answer", "Answers to reviews"), Repair = Of("repair", "Repairs"), Inspect = Of("inspect", "Checking a room");
+			Breakfast = Of("breakfast", "Breakfast dishes"), Request = Of("request", "Requests from the website"), Answer = Of("answer", "Answers to reviews"), Repair = Of("repair", "Repairs"), Inspect = Of("inspect", "Checking a room"),
+			Walk = Of("walk", "Walks with guests"), Books = Of("books", "Money of the day"), Post = Of("post", "Posts about the hotel");
 
-		public static readonly IReadOnlyList<Skill> All = new[] { CheckIn, CheckOut, Call, Clean, Tidy, Breakfast, Request, Answer, Repair, Inspect };
+		public static readonly IReadOnlyList<Skill> All = new[] { CheckIn, CheckOut, Call, Clean, Tidy, Breakfast, Request, Answer, Repair, Inspect, Walk, Books, Post };
 
 		static Skill Of(string id, string name) => new Skill { Id = id, Name = name, Needed = 4 };
 	}
@@ -239,6 +240,33 @@ namespace WebArtWork.Hotel
 		public void FinishCheck(Room room, double quality)
 		{
 			if (quality >= GoodEnough) room.CheckedDay = Day;
+		}
+
+		// ---- Walks, books and posts: once a day each ----
+
+		public bool CanWalk => State.WalkDay != Day && PeopleInRooms > 0;
+		public bool CanKeepBooks => State.BooksDay != Day && State.Days.Count > 0;
+		public bool CanPost => State.PostDay != Day;
+
+		/// <returns>What the guests paid; 0 when the walk went badly.</returns>
+		public double FinishWalk(double quality)
+		{
+			if (!CanWalk || quality < GoodEnough) return 0;
+			var money = WalkMoney;
+			State.WalkDay = Day;
+			State.Cash += money;
+			State.Today.Walks += money;
+			return money;
+		}
+
+		public void FinishBooks(double quality)
+		{
+			if (quality >= GoodEnough) State.BooksDay = Day;
+		}
+
+		public void FinishPost(double quality)
+		{
+			if (quality >= GoodEnough) State.PostDay = Day;
 		}
 
 		// ---- Learning ----

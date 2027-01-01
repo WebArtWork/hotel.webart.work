@@ -21,6 +21,9 @@ namespace WebArtWork.Hotel
 				case RoleIds.Cook: return new[] { GameScreens.Morning, Apps.Reviews };
 				case RoleIds.Maintenance: return new[] { GameScreens.Broken, Apps.Housekeeping, Apps.Reviews };
 				case RoleIds.Manager: return GameScreens.ManagerApps;
+				case RoleIds.Guide:
+				case RoleIds.Accountant:
+				case RoleIds.Marketing: return new[] { GameScreens.Arrivals, Apps.Reviews };
 				default: return Apps.Of(SoftwareLibrary.Hotel);
 			}
 		}
@@ -44,7 +47,7 @@ namespace WebArtWork.Hotel
 		public void OpenWork(bool open)
 		{
 			WorkOpen = open;
-			SettingsOpen = false;
+			Section = Section.None;
 			App = null;
 			_summary = null;
 			Rebuild();
@@ -62,7 +65,7 @@ namespace WebArtWork.Hotel
 			_play.DeviceAsked += TakeDevice;
 			Game.Play.Started += () =>
 			{
-				(App, SettingsOpen, WorkOpen, _summary) = (null, false, false, null);
+				(App, Section, WorkOpen, _summary) = (null, Section.None, false, null);
 				Rebuild();
 			};
 			Game.Play.Ended += summary =>

@@ -54,7 +54,10 @@ namespace WebArtWork.Hotel
 				case RoleIds.Cook: _tasks = new Func<bool>[] { Breakfast }; break;
 				case RoleIds.Manager: _tasks = new Func<bool>[] { FromWebsite, AnswerReview }; break;
 				case RoleIds.Maintenance: _tasks = new Func<bool>[] { Repair, CheckRoom }; break;
-				default: _tasks = new Func<bool>[] { Desk, Repair, CleanRoom, AnswerReview, Breakfast, FromWebsite, Call, CheckRoom, TidyRoom }; break;
+				case RoleIds.Guide: _tasks = new Func<bool>[] { Walk }; break;
+				case RoleIds.Accountant: _tasks = new Func<bool>[] { Books }; break;
+				case RoleIds.Marketing: _tasks = new Func<bool>[] { Post }; break;
+				default: _tasks = new Func<bool>[] { Desk, Repair, CleanRoom, AnswerReview, Breakfast, FromWebsite, Call, CheckRoom, TidyRoom, Walk, Books, Post }; break;
 			}
 		}
 
@@ -113,6 +116,9 @@ namespace WebArtWork.Hotel
 					case RoleIds.Cook: return "Breakfast for tomorrow is ready. It is served in the morning.";
 					case RoleIds.Manager: return "All requests of today are answered, and nobody complains.";
 					case RoleIds.Maintenance: return "Everything works, and all free rooms are checked.";
+					case RoleIds.Guide: return "Today's walk is over. Tomorrow other guests want to see the town.";
+					case RoleIds.Accountant: return "The money of today is counted and the bills are paid.";
+					case RoleIds.Marketing: return "Today's post is out. Write the next one tomorrow.";
 					default: return "Everything is done. Take the tablet, or have a look around your hotel.";
 				}
 			}
@@ -386,6 +392,59 @@ namespace WebArtWork.Hotel
 			return true;
 		}
 
+		// ---- Walks, books and posts ----
+
+		static readonly (string Question, string Right, string Wrong, string Worse, string Why)[] Town =
+		{
+			("What is the most famous sight of the old town?", "The castle on the island over the river", "The new shopping centre", "The bus station", "Guests come for the castle and the old town"),
+			("A guest walks slowly. What do you do?", "Make the walk shorter and stop more often", "Walk on and wait at the end", "Send them back to the hotel", "A walk is for everybody who came"),
+			("It starts to rain during the walk. What now?", "Show a place under a roof and go on there", "End the walk without a word", "Tell them they should have taken umbrellas", "A good guide always has a plan for rain"),
+		};
+
+		bool Walk()
+		{
+			if (!_hotel.CanWalk) return false;
+			Skill = Skills.Walk;
+			Do(StepKind.Do, Place.Office, 0, "Choose the route of today", "Short for families, longer for those who like history.");
+			Do(StepKind.Do, Place.Keys, 0, "Take the umbrella and the map", "The weather changes, and the guests do not know the way.");
+			var (question, right, wrong, worse, why) = Pick(Town);
+			Question(Place.Guest, 0, "Answer the guests", "Speak slowly and clearly: not all of them know the language well.", false, Say.It("Walk"), Say.It(question), Say.It(why), Translated(right, wrong, worse));
+			Do(StepKind.Do, Place.Guest, 0, "Start the walk", "Count the guests before you go.");
+			return true;
+		}
+
+		bool Books()
+		{
+			if (!_hotel.CanKeepBooks) return false;
+			Skill = Skills.Books;
+			var day = _hotel.State.Days[_hotel.State.Days.Count - 1];
+			var (income, costs) = (Math.Round(day.Income), Math.Round(day.Costs));
+			Do(StepKind.Do, Place.Office, 0, "Collect the receipts of yesterday", "Every payment has a paper, and a paper that is lost is money that is lost.");
+			Question(Place.Office, 0, "Count what is left", "Take the costs away from the income.", true, Say.It("Payments"), Say.It("Yesterday the hotel took {0} and spent {1}. What is left?", UiKit.Money(income), UiKit.Money(costs)), Say.It("Income without costs is what is left"),
+				UiKit.Signed(income - costs), UiKit.Signed(income), UiKit.Signed(income - costs / 2 - 100));
+			Do(StepKind.Wait, Place.Terminal, 0, "Pay the bills", "Light and water are paid on time, or they are switched off.", Item.None, Card);
+			return true;
+		}
+
+		static readonly (string Question, string Right, string Wrong, string Worse, string Why)[] Posts =
+		{
+			("What do you write under a photo of the breakfast?", "What is on the table, when it is served and how to book", "Only a heart", "Come, we need money", "A post says what guests get and how to book"),
+			("A room photo is dark. What do you do?", "Take a new one in daylight", "Publish it as it is", "Use a photo of another hotel", "Guests expect the room they saw"),
+			("A guest praised you. Can you publish the words?", "Yes, after the guest agrees", "Yes, with their full name and phone", "Change the words to sound better", "Words of a person belong to them"),
+		};
+
+		bool Post()
+		{
+			if (!_hotel.CanPost) return false;
+			Skill = Skills.Post;
+			Do(StepKind.Do, Place.Office, 0, "Look what guests wrote", "What they praise is what you tell others about.");
+			Do(StepKind.Do, Place.Buffet, 0, "Take a photo of the breakfast", "From above, by the window, without the dirty plates.");
+			var (question, right, wrong, worse, why) = Pick(Posts);
+			Question(Place.Office, 0, "Write the post", "Short, true and with a way to book.", true, Say.It("Post"), Say.It(question), Say.It(why), Translated(right, wrong, worse));
+			Do(StepKind.Wait, Place.Office, 0, "Publish the post", "One more look for mistakes, then publish it.", Item.None, Card);
+			return true;
+		}
+
 		// ---- The end of a task ----
 
 		protected override bool Finish(double quality, Skill skill, bool shown)
@@ -432,6 +491,24 @@ namespace WebArtWork.Hotel
 				var number = _room.Number;
 				good = _hotel.FinishRepair(quality, _listener);
 				text = good ? Say.It("Room {0} works again. No master is needed: {1} saved", number, UiKit.Money(Catalog.MasterPrice)) : Say.It("Room {0} has to be done again", number);
+			}
+			else if (skill == Skills.Walk)
+			{
+				var money = _hotel.FinishWalk(quality);
+				good = money > 0;
+				text = good ? Say.It("The walk went well. Guests paid {0}", UiKit.Money(money)) : Say.It("The walk went badly, and nobody paid");
+			}
+			else if (skill == Skills.Books)
+			{
+				good = quality >= Hotel.GoodEnough;
+				_hotel.FinishBooks(quality);
+				text = Say.It(good ? "The books are in order. Today light, water and food cost less." : "The numbers do not add up. Count again.");
+			}
+			else if (skill == Skills.Post)
+			{
+				good = quality >= Hotel.GoodEnough;
+				_hotel.FinishPost(quality);
+				text = Say.It(good ? "The post is out. More people will ask for a room for three days." : "Nobody read the post.");
 			}
 			else
 			{

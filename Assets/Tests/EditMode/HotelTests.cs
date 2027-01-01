@@ -50,6 +50,65 @@ namespace WebArtWork.Hotel.Tests
 		}
 
 		[Test]
+		public void PlaceStyleAndEquipment_ChangeTheBusiness()
+		{
+			var plain = New(10, "pro", Everybody);
+			var better = New(10, "pro", Everybody);
+			Assert.IsNull(better.UseStyle(StyleIds.Carpathian));
+			Assert.Greater(better.RequestsNow, plain.RequestsNow);
+			Assert.AreEqual("In use", better.UseStyle(StyleIds.Carpathian));
+			Assert.IsNull(better.UseStyle(StyleIds.Classic));
+			var cash = better.State.Cash;
+			Assert.IsNull(better.UseStyle(StyleIds.Carpathian), "A style that was bought costs nothing again.");
+			Assert.AreEqual(cash, better.State.Cash);
+
+			foreach (var device in Hotel.Devices) Assert.IsNull(better.Buy(device.Id));
+			Assert.AreEqual("Bought", better.Buy(EquipmentIds.Generator));
+
+			Assert.AreEqual("Close the hotel first", better.Move(PlaceIds.Centre));
+			better.Advance(Day * 4);
+			better.SetOpen(false);
+			var price = better.PriceOf(101, better.Day);
+			Assert.IsNull(better.Move(PlaceIds.Centre));
+			Assert.Greater(better.PriceOf(101, better.Day), price);
+			Assert.IsFalse(better.State.Bookings.Any(b => b.Holds), "A move ends the bookings.");
+			Assert.AreEqual(0, better.Occupied);
+			Assert.IsNull(better.SetOpen(true));
+			better.Advance(Day * 10);
+			Assert.Greater(better.State.Total.Rent, plain.State.Total.Rent);
+		}
+
+		[Test]
+		public void PowerCuts_HappenInWinter_AndCanBeSwitchedOff()
+		{
+			var hotel = New(3, null);
+			var cuts = Enumerable.Range(6, 365).Count(day => hotel.PowerCutOn(day));
+			Assert.That(cuts, Is.InRange(10, 70));
+			hotel.SetPowerCuts(false);
+			Assert.IsFalse(Enumerable.Range(6, 365).Any(day => hotel.PowerCutOn(day)));
+		}
+
+		[Test]
+		public void Guide_Accountant_AndMarketing_Matter()
+		{
+			var plain = New(10, "pro", RoleIds.Receptionist);
+			var more = New(10, "pro", RoleIds.Receptionist, RoleIds.Guide, RoleIds.Accountant, RoleIds.Marketing);
+			Assert.Greater(more.RequestsNow, plain.RequestsNow);
+			plain.Advance(Day * 20L);
+			more.Advance(Day * 20L);
+			Assert.Greater(more.State.Total.Walks, 0);
+			Assert.Less(more.State.Total.Utilities / more.State.Total.Occupied, plain.State.Total.Utilities / plain.State.Total.Occupied);
+
+			var byHand = New(10, "pro");
+			byHand.Advance(Day * 8L);
+			Assert.IsTrue(byHand.CanWalk && byHand.CanKeepBooks && byHand.CanPost);
+			Assert.Greater(byHand.FinishWalk(1), 0);
+			byHand.FinishBooks(1);
+			byHand.FinishPost(1);
+			Assert.IsFalse(byHand.CanWalk || byHand.CanKeepBooks || byHand.CanPost, "Once a day each.");
+		}
+
+		[Test]
 		public void Save_ComesBack_AndGoesOnTheSame()
 		{
 			var folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

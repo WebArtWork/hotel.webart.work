@@ -34,6 +34,34 @@ namespace WebArtWork.Hotel
 		public GameObject[] InsideParts = new GameObject[0];
 
 		public int Floor { get; private set; }
+
+		string _style;
+
+		/// <summary>Bedding, rug and wood of a style; the first style is how the rooms are built.</summary>
+		public static Color[] Swatches(string style) => style == StyleIds.Loft
+			? new Color[] { new Color32(0x3C, 0x40, 0x46, 255), new Color32(0x4A, 0x35, 0x2A, 255), new Color32(0xB5, 0x63, 0x3C, 255) }
+			: new Color[] { new Color32(0xA8, 0x32, 0x2D, 255), new Color32(0xD9, 0xB3, 0x82, 255), new Color32(0xE8, 0xDC, 0xC6, 255) };
+
+		void Dress(string style)
+		{
+			if (_style == style) return;
+			_style = style;
+			var colours = style == StyleIds.Classic ? null : Swatches(style);
+			foreach (var view in Rooms)
+				foreach (var part in view.Set.GetComponentsInChildren<Renderer>(true))
+				{
+					var name = part.name;
+					var index = name == "Blanket" ? 0 : name == "BedFrame" || name == "Headboard" || name == "Wardrobe" || name == "Desk" || name == "DeskLeg" ? 1 : name == "Rug" ? 2 : -1;
+					if (index < 0) continue;
+					MaterialPropertyBlock block = null;
+					if (colours != null)
+					{
+						block = new MaterialPropertyBlock();
+						block.SetColor("_BaseColor", colours[index]);
+					}
+					part.SetPropertyBlock(block);
+				}
+		}
 		public bool IsInside { get; private set; }
 
 		public void Look(int floor)
@@ -61,6 +89,7 @@ namespace WebArtWork.Hotel
 		{
 			var hour = hotel.ClockHours;
 			var night = hour >= 23 || hour < 7;
+			Dress(hotel.Style.Id);
 			foreach (var view in Rooms)
 			{
 				var room = hotel.RoomOf(view.Number);

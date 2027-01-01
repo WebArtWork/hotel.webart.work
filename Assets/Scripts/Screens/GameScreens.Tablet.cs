@@ -149,7 +149,7 @@ namespace WebArtWork.Hotel
 			var card = _kit.Card("Locked", page, 250, 250, 700, 300, Color.white);
 			_kit.Text(card, Say.It("This is part of the {0} plan", PlanWith(needs)), 30, 40, 640, 50, 32, UiKit.Colours.Ink, TextAnchor.MiddleCenter, true);
 			_kit.Text(card, WhatFor(needs), 50, 100, 600, 80, 23, UiKit.Colours.Muted, TextAnchor.MiddleCenter);
-			_kit.Button(card, "See the plans", 200, 200, 300, 64, UiKit.Look.Primary, () => OpenApp(Apps.Plans)).name = "SeePlans";
+			_kit.Button(card, "See the plans", 200, 200, 300, 64, UiKit.Look.Primary, () => Go(Apps.Plans)).name = "SeePlans";
 		}
 
 		static string WhatFor(Parts part)
@@ -172,6 +172,7 @@ namespace WebArtWork.Hotel
 		{
 			var h = Hotel;
 			Head(page, "Hotel overview", h.DateNow);
+			Doors(page, 912, 30, 260, 60);
 			var (come, leave, taken, clean) = (Stat(page, "Arrivals today", 0), Stat(page, "Departures today", 1), Stat(page, "Rooms taken", 2), Stat(page, "To clean", 3));
 			var next = _kit.Card("Next", page, Pad, 244, 566, 420, Color.white);
 			_kit.Text(next, "Who comes and who leaves", 20, 12, 520, 40, 25, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true);
@@ -237,6 +238,7 @@ namespace WebArtWork.Hotel
 				if (booking.Stage == Stage.Waiting && s.Tick - booking.Since > booking.Patience / 2) list.Add((Say.It("{0} waits at the desk for a long time", Say.It(booking.Name)), true));
 			foreach (var room in s.Rooms)
 				if (room.Broken != null) list.Add((Say.It("Room {0}: {1}", room.Number, Say.It(GameTexts.Broken(room.Broken))) + (room.MasterAt > 0 ? ". " + Say.It("A master comes, {0}", UiKit.Money(Catalog.MasterPrice)) : ""), true));
+			if (s.Open && h.PowerCutOn(h.Day) && !h.Owns(EquipmentIds.Generator)) list.Add((Say.It("Today there is no electricity: guests have no light. A generator helps."), true));
 			if (h.OwnerIsTired) list.Add((Say.It("You worked {0} hours with your hands today and are tired", (int)Hotel.OwnerHours), true));
 			if (s.Cash < 0) list.Add((Say.It("The account is below zero"), true));
 			if (h.Program == null) list.Add((Say.It("Bookings are on paper: a room can be sold twice"), true));
@@ -361,13 +363,13 @@ namespace WebArtWork.Hotel
 			var y = 60f;
 			foreach (var (name, sum) in new[]
 			{
-				("Rooms", last.Sales), ("Breakfast", last.Breakfast), ("Wages with taxes", -last.Wages), ("Rent", -last.Rent), ("Light, water and heating", -last.Utilities), ("Linen", -last.Laundry), ("Food", -last.Food),
+				("Rooms", last.Sales), ("Breakfast", last.Breakfast), ("Walks", last.Walks), ("Wages with taxes", -last.Wages), ("Rent", -last.Rent), ("Light, water and heating", -last.Utilities), ("Linen", -last.Laundry), ("Food", -last.Food),
 				("Commission of platforms", -last.Commission), ("Taxes", -last.Taxes), ("Hotel Upwork", -last.Software), ("Repairs", -last.Repairs),
 			})
 			{
 				_kit.Text(parts, name, 24, y, 340, 44, 21, UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
 				_kit.Raw(parts, UiKit.Signed(sum / many), 340, y, 200, 44, 22, sum < 0 ? UiKit.Colours.Ink : UiKit.Colours.Good, TextAnchor.MiddleRight, true, false);
-				y += 46f;
+				y += 42f;
 			}
 
 			var list = _kit.Card("Days", page, 606, 244, 566, 580, Color.white);
@@ -513,7 +515,7 @@ namespace WebArtWork.Hotel
 		{
 			HeadOf(page, SoftwareLibrary.Hiring, Apps.Staff, "Who works here, and what guests write about them.");
 			_kit.Raw(page, Say.It("People: {0}", Hotel.State.Team.Count), Pad + 6, 118, 500, 44, 24, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
-			_kit.Button(page, "Find people", 912, 112, 260, 54, UiKit.Look.Primary, () => OpenApp(Apps.Jobs), 23).name = "FindPeople";
+			_kit.Button(page, "Find people", 912, 112, 260, 54, UiKit.Look.Primary, () => Go(Apps.Jobs), 23).name = "FindPeople";
 			People(page);
 		}
 
@@ -525,12 +527,12 @@ namespace WebArtWork.Hotel
 			foreach (var role in Catalog.Roles)
 			{
 				var id = role.Id;
-				var button = _kit.Button(card, "", 20, y, 330, 92, _hireRole == id ? UiKit.Look.Primary : UiKit.Look.Quiet, () => { _hireRole = id; Rebuild(); });
+				var button = _kit.Button(card, "", 20, y, 330, 78, _hireRole == id ? UiKit.Look.Primary : UiKit.Look.Quiet, () => { _hireRole = id; Rebuild(); });
 				button.name = "Role " + id;
 				var ink = _hireRole == id ? Color.white : UiKit.Colours.Ink;
-				_kit.Text(button.transform, role.Name, 18, 8, 300, 42, 23, ink, TextAnchor.MiddleLeft, true, false);
-				_kit.Raw(button.transform, Say.It("Works here: {0}", Hotel.Count(id)), 18, 48, 300, 34, 19, _hireRole == id ? Color.white : UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
-				y += 102f;
+				_kit.Text(button.transform, role.Name, 18, 4, 300, 40, 23, ink, TextAnchor.MiddleLeft, true, false);
+				_kit.Raw(button.transform, Say.It("Works here: {0}", Hotel.Count(id)), 18, 42, 300, 30, 19, _hireRole == id ? Color.white : UiKit.Colours.Muted, TextAnchor.MiddleLeft, false, false);
+				y += 85f;
 			}
 			var chosen = Catalog.Role(_hireRole);
 			_kit.Text(card, chosen.Duties, 376, 20, 740, 36, 23, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
@@ -670,7 +672,7 @@ namespace WebArtWork.Hotel
 			_kit.Picture(vroom, "Logo", software.Logo, 18, 18, 76);
 			_kit.Raw(vroom, software.Name, 112, 18, 300, 40, 28, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
 			_kit.Text(vroom, DesignState(room), 112, 58, 450, 56, 20, UiKit.Colours.Muted);
-			_kit.Button(vroom, "Design this room in VRoom", 20, 140, 538, 68, UiKit.Look.Primary, () => OpenApp(Apps.Designs), 24).name = "OpenVRoom";
+			_kit.Button(vroom, "Design this room in VRoom", 20, 140, 538, 68, UiKit.Look.Primary, () => Go(Apps.Designs), 24).name = "OpenVRoom";
 		}
 
 		string DesignState(Room room) => room?.Design == null ? "Now: the usual furniture" : Game.Designs.IsLoading(room.Number) ? "The design is loading" : Game.Designs.ProblemOf(room.Number) ?? "Now: your design from VRoom";

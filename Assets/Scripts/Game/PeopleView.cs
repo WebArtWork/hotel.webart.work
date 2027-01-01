@@ -50,6 +50,7 @@ namespace WebArtWork.Hotel
 		{
 			[RoleIds.Receptionist] = CrmTheme.Hex(0x876A35), [RoleIds.Housekeeper] = CrmTheme.Hex(0x5E7865), [RoleIds.Cook] = CrmTheme.Hex(0xE9E0CF),
 			[RoleIds.Manager] = CrmTheme.Hex(0x36465C), [RoleIds.Maintenance] = CrmTheme.Hex(0xC9673F), [RoleIds.Owner] = CrmTheme.Hex(0x2B2A2E),
+			[RoleIds.Guide] = CrmTheme.Hex(0x3F7F8C), [RoleIds.Accountant] = CrmTheme.Hex(0x5B5F66), [RoleIds.Marketing] = CrmTheme.Hex(0x8A4A7A),
 		};
 
 		HotelGame _game;
@@ -217,6 +218,9 @@ namespace WebArtWork.Hotel
 						else Do(actor, HotelPlan.Waiting(cleaners), false);
 						cleaners++;
 						break;
+					case RoleIds.Guide: Do(actor, HotelPlan.Others(0), false); break;
+					case RoleIds.Accountant: Do(actor, HotelPlan.Others(1), false); break;
+					case RoleIds.Marketing: Do(actor, HotelPlan.Others(2), false); break;
 					default:
 						var broken = hotel.State.Rooms.Find(room => room.Broken != null);
 						if (broken != null) Do(actor, HotelPlan.InRoom(broken.Number, -1.6f, -0.9f, -90f), true);

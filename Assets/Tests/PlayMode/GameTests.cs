@@ -118,7 +118,7 @@ namespace WebArtWork.Hotel.Tests
 			Assert.AreEqual(1, _game.Hotel.State.Team.Count);
 			_screens.OpenApp(null);
 			yield return null;
-			yield return Press("Doors");
+			yield return Press("OpenDoors");
 			Assert.IsTrue(_game.Hotel.State.Open);
 			var most = 0;
 			for (var i = 0; i < 4 * 72; i++)
@@ -171,10 +171,28 @@ namespace WebArtWork.Hotel.Tests
 				CheckTexts(tab, language);
 				yield return Shot("20-" + tab + "-" + language);
 			}
-			_screens.OpenSettings(true);
+			_screens.OpenApp(null);
 			yield return null;
+			foreach (var (button, parts) in new[] { ("Team", new[] { "find", "people", "week" }), ("CRM", new[] { "hotel", "plans", "uses" }), ("Interior", new[] { "vroom", "styles", "place", "equipment" }) })
+			{
+				yield return Press(button);
+				foreach (var part in parts)
+				{
+					yield return Press("Part " + part);
+					yield return null;
+					CheckTexts(button + " " + part, language);
+					yield return Shot("25-" + button + "-" + part + "-" + language);
+				}
+				yield return Press("Close");
+			}
+			yield return Press("Settings");
 			CheckTexts("Settings", language);
 			yield return Shot("30-settings-" + language);
+			_screens.OpenSettings(false);
+			_game.Do(h => h.SetOpen(false));
+			yield return null;
+			CheckTexts("Closed", language);
+			yield return Shot("31-closed-" + language);
 		}
 
 		/// <summary>No text is cut, and none is left in the other language.</summary>
@@ -199,7 +217,7 @@ namespace WebArtWork.Hotel.Tests
 			CollectionAssert.IsEmpty(problems.Distinct(), page);
 		}
 
-		static readonly string[] Own = { "Hotel Upwork", "EduDB", "VRoom", "English", "Start", "Pro", "Enterprise", "Hotel AI", "Hotel Business", "id" };
+		static readonly string[] Own = { "Hotel Upwork", "EduDB", "VRoom", "English", "Start", "Pro", "Enterprise", "Hotel AI", "Hotel Business", "id", "edudb.webart.work" };
 
 		[UnityTest]
 		public IEnumerator Programs_StandOnTheTablet_AndOpen()

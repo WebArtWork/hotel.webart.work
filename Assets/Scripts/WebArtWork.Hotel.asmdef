@@ -15,6 +15,7 @@
 		"ITKamianets.Engine.Service",
 		"ITKamianets.Engine.SimUi",
 		"ITKamianets.Engine.Street",
+		"ITKamianets.Engine.Synth",
 		"ITKamianets.Engine.TopDown",
 		"ITKamianets.Engine.UI",
 		"ITKamianets.Engine.Update",

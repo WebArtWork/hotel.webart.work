@@ -105,9 +105,9 @@ namespace WebArtWork.Hotel
 	{
 		public long Day;
 		public int Arrivals, Departures, Occupied, Rooms, Lost;
-		public double Sales, Breakfast, Commission, Wages, Rent, Utilities, Laundry, Food, Software, Taxes, Repairs;
+		public double Sales, Breakfast, Walks, Commission, Wages, Rent, Utilities, Laundry, Food, Software, Taxes, Repairs;
 
-		public double Income => Sales + Breakfast;
+		public double Income => Sales + Breakfast + Walks;
 		public double Costs => Commission + Wages + Rent + Utilities + Laundry + Food + Software + Taxes + Repairs;
 		public double Profit => Income - Costs;
 		public bool ShouldSerializeIncome() => false;
@@ -126,7 +126,7 @@ namespace WebArtWork.Hotel
 		public void Add(Ledger d)
 		{
 			Arrivals += d.Arrivals; Departures += d.Departures; Occupied += d.Occupied; Rooms += d.Rooms; Lost += d.Lost;
-			Sales += d.Sales; Breakfast += d.Breakfast; Commission += d.Commission; Wages += d.Wages; Rent += d.Rent; Utilities += d.Utilities;
+			Sales += d.Sales; Breakfast += d.Breakfast; Walks += d.Walks; Commission += d.Commission; Wages += d.Wages; Rent += d.Rent; Utilities += d.Utilities;
 			Laundry += d.Laundry; Food += d.Food; Software += d.Software; Taxes += d.Taxes; Repairs += d.Repairs;
 		}
 	}
@@ -182,6 +182,14 @@ namespace WebArtWork.Hotel
 		public ReviewBook Reviews = new ReviewBook();
 		public double YearSales;
 		public int Year;
+
+		/// <summary>Where the hotel stands and how its rooms look; null for the first ones.</summary>
+		public string PlaceId, StyleId;
+		public List<string> OwnedStyles = new List<string>();
+		public List<string> Equipment = new List<string>();
+		public bool PowerCuts = true;
+		/// <summary>The last day somebody did by hand a walk, the books or a post.</summary>
+		public long WalkDay, BooksDay, PostDay;
 
 		public Ledger Today = new Ledger();
 		public Ledger Total = new Ledger();
