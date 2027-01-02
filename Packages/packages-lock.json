@@ -1,11 +1,46 @@
 {
   "dependencies": {
+    "com.itkamianets.3d-constructor-character-view-camera": {
+      "version": "https://github.com/IT-Kamianets/3d-constructor-character-view-camera.git#v0.3.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.itkamianets.3d-unity-core": "0.2.0",
+        "com.itkamianets.3d-unity-input": "0.2.0",
+        "com.itkamianets.3d-unity-character": "0.2.0",
+        "com.unity.modules.physics": "1.0.0"
+      },
+      "hash": "b2d56b210b19f9f2e8ecfdba736f2f4ecbd07ba8"
+    },
+    "com.itkamianets.3d-constructor-character-view-controls": {
+      "version": "https://github.com/IT-Kamianets/3d-constructor-character-view-controls.git#v0.3.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.itkamianets.3d-unity-core": "0.2.0",
+        "com.itkamianets.3d-unity-input": "0.2.0",
+        "com.itkamianets.3d-unity-character": "0.2.0",
+        "com.itkamianets.3d-constructor-character-view-camera": "0.3.0"
+      },
+      "hash": "420a5affd9a11cd6f25a0d77848a3eedaa057658"
+    },
     "com.itkamianets.3d-unity-business": {
       "version": "https://github.com/IT-Kamianets/3d-unity-business.git#v0.1.0",
       "depth": 0,
       "source": "git",
       "dependencies": {},
       "hash": "6f163abca090395016970202949bc5cf01753d89"
+    },
+    "com.itkamianets.3d-unity-character": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-character.git#v0.2.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.itkamianets.3d-unity-core": "0.2.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.animation": "1.0.0"
+      },
+      "hash": "62c5205858dc2ad051b2c424c876edb960646d07"
     },
     "com.itkamianets.3d-unity-core": {
       "version": "https://github.com/IT-Kamianets/3d-unity-core.git#v0.2.0",
@@ -93,6 +128,13 @@
       },
       "hash": "7787be0538a0f0ab7690ac3ef04f125a439fb535"
     },
+    "com.itkamianets.3d-unity-synth": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-synth.git#v0.1.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "b8dbb92bbeeba4957fc2ef206ee234c2ec73edd4"
+    },
     "com.itkamianets.3d-unity-topdown-camera": {
       "version": "https://github.com/IT-Kamianets/3d-unity-topdown-camera.git#v0.2.0",
       "depth": 0,
@@ -124,7 +166,7 @@
       "hash": "aca6168d878a305cadc383824b2127a8ebb463b4"
     },
     "com.itkamianets.3d-unity-vroom": {
-      "version": "https://github.com/IT-Kamianets/3d-unity-vroom.git#v0.1.0",
+      "version": "https://github.com/IT-Kamianets/3d-unity-vroom.git#b877c056b07c92fc21b430255d900a4bd35d7de1",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -134,7 +176,14 @@
         "com.unity.modules.unitywebrequest": "1.0.0",
         "com.unity.modules.physics": "1.0.0"
       },
-      "hash": "bf49693b0d5a7576d52af1f451386c5204303b82"
+      "hash": "b877c056b07c92fc21b430255d900a4bd35d7de1"
+    },
+    "com.itkamianets.3d-unity-work": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-work.git#v0.3.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "e03526ff1a8a3b099fcc5d614e6f33fcea8e5927"
     },
     "com.unity.burst": {
       "version": "2.0.0",

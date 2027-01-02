@@ -16,17 +16,19 @@ using Object = UnityEngine.Object;
 namespace WebArtWork.Hotel.Tests
 {
 	/// <summary>The real scene, through its real buttons. HOTEL_SHOTS names a folder for pictures of what the player sees.</summary>
-	public sealed class GameTests
+	public sealed partial class GameTests
 	{
 		const long Day = 720_000;
 		string _folder;
 		long _now;
+		float _scale;
 		HotelGame _game;
 		GameScreens _screens;
 
 		[UnitySetUp]
 		public IEnumerator SetUp()
 		{
+			_scale = Time.timeScale;
 			_folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 			// 1 March 2027, noon.
 			_now = 1_803_902_400_000;
@@ -50,7 +52,8 @@ namespace WebArtWork.Hotel.Tests
 		{
 			HotelGame.SaveDirectory = null;
 			HotelGame.Now = () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-			RoomDesigns.Ask = null;
+			HotelDesigns.Ask = null;
+			Time.timeScale = _scale;
 			if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
 		}
 
@@ -110,12 +113,15 @@ namespace WebArtWork.Hotel.Tests
 			yield return Press("Choose start");
 			_screens.OpenApp(Apps.Team);
 			yield return null;
+			// EduDB is its own program: the first tab of the team leads there.
+			yield return Press("Tab edudb");
+			Assert.AreEqual(Apps.Jobs, _screens.App);
 			yield return Press("Role " + RoleIds.Receptionist);
 			yield return Press("Hire");
 			Assert.AreEqual(1, _game.Hotel.State.Team.Count);
 			_screens.OpenApp(null);
 			yield return null;
-			yield return Press("Doors");
+			yield return Press("OpenDoors");
 			Assert.IsTrue(_game.Hotel.State.Open);
 			var most = 0;
 			for (var i = 0; i < 4 * 72; i++)
@@ -157,6 +163,7 @@ namespace WebArtWork.Hotel.Tests
 				Assert.AreEqual(app, _screens.App);
 				Assert.IsNull(Find("SeePlans"), app + " is locked with the best plan");
 				CheckTexts(app, language);
+				foreach (var software in SoftwareLibrary.All) Assert.IsNotNull(Find("Program " + software.Id), app);
 				yield return Shot("10-" + app + "-" + language);
 			}
 			_screens.OpenApp(Apps.Team);
@@ -167,10 +174,28 @@ namespace WebArtWork.Hotel.Tests
 				CheckTexts(tab, language);
 				yield return Shot("20-" + tab + "-" + language);
 			}
-			_screens.OpenSettings(true);
+			_screens.OpenApp(null);
 			yield return null;
+			foreach (var (button, parts) in new[] { ("Team", new[] { "find", "people", "week" }), ("CRM", new[] { "hotel", "plans", "uses" }), ("Interior", new[] { "vroom", "styles", "place", "equipment" }) })
+			{
+				yield return Press(button);
+				foreach (var part in parts)
+				{
+					yield return Press("Part " + part);
+					yield return null;
+					CheckTexts(button + " " + part, language);
+					yield return Shot("25-" + button + "-" + part + "-" + language);
+				}
+				yield return Press("Close");
+			}
+			yield return Press("Settings");
 			CheckTexts("Settings", language);
 			yield return Shot("30-settings-" + language);
+			_screens.OpenSettings(false);
+			_game.Do(h => h.SetOpen(false));
+			yield return null;
+			CheckTexts("Closed", language);
+			yield return Shot("31-closed-" + language);
 		}
 
 		/// <summary>No text is cut, and none is left in the other language.</summary>
@@ -195,7 +220,24 @@ namespace WebArtWork.Hotel.Tests
 			CollectionAssert.IsEmpty(problems.Distinct(), page);
 		}
 
-		static readonly string[] Own = { "Hotel Upwork", "EduDB", "VRoom", "English", "Start", "Pro", "Enterprise", "Hotel AI", "Hotel Business", "id" };
+		static readonly string[] Own = { "Hotel Upwork", "EduDB", "VRoom", "English", "Start", "Pro", "Enterprise", "Hotel AI", "Hotel Business", "id", "edudb.webart.work" };
+
+		[UnityTest]
+		public IEnumerator Programs_StandOnTheTablet_AndOpen()
+		{
+			yield return Grown(1);
+			yield return Press("Tablet");
+			yield return Press("Program vroom");
+			Assert.AreEqual(Apps.Designs, _screens.App);
+			yield return Press("Program edudb");
+			Assert.AreEqual(Apps.Jobs, _screens.App);
+			yield return Press("Program hotel-upwork");
+			Assert.AreEqual(Apps.Overview, _screens.App);
+			_screens.OpenApp(Apps.Rooms);
+			yield return null;
+			yield return Press("OpenVRoom");
+			Assert.AreEqual(Apps.Designs, _screens.App);
+		}
 
 		[UnityTest]
 		public IEnumerator FreePlan_ShowsWhatIsLocked()
@@ -242,7 +284,9 @@ namespace WebArtWork.Hotel.Tests
 			var name = address.Substring(address.LastIndexOf('/') + 1);
 			if (body != null) name = "catalog.json";
 			else if (name.EndsWith("01")) name = "room.json";
-			else if (name.EndsWith("02")) name = "hall.json";
+			else if (name.EndsWith("02")) name = "big.json";
+			else if (name.EndsWith("03")) name = "floor1.json";
+			else if (name.EndsWith("04")) name = "house.json";
 			var path = Path.Combine("Assets/Tests/Rooms~", name);
 			return File.Exists(path) ? new VRoomClient.Answer(200, File.ReadAllBytes(path)) : new VRoomClient.Answer(404, null);
 		}
@@ -281,66 +325,81 @@ namespace WebArtWork.Hotel.Tests
 			}
 		}
 
-		/// <summary>Paste a link, the room gets the design; a hall is too big, and an unknown id keeps the furniture.</summary>
 		[UnityTest]
-		public IEnumerator Design_OfVRoom_FurnishesARoom()
+		public IEnumerator Design_OfVRoom_BuildsBothFloors()
 		{
-			RoomDesigns.Ask = Answer;
+			HotelDesigns.Ask = Answer;
 			yield return Load(Language.English);
 			yield return Grown(1);
-			foreach (var number in new[] { 203, 206 })
+			_screens.OpenApp(Apps.Designs);
+			yield return null;
+			var shell = _game.Building.Inside.transform.Find("Blocks").GetComponentsInChildren<BoxCollider>(true).Where(box => box.name == "Shell").ToList();
+			Assert.IsNotEmpty(shell);
+			Assert.IsTrue(_game.Do(_ => _game.Designs.Use("https://example.com/?project=00000000000000000000000000000004")));
+			for (var i = 0; i < 300 && !_game.Designs.IsShown(1) && _game.Designs.Problem == null; i++) yield return null;
+			Assert.IsNull(_game.Designs.Problem);
+			Assert.IsTrue(_game.Designs.IsShown(0) && _game.Designs.IsShown(1), "One project gives both floors");
+			yield return null;
+			CheckTexts("VRoom", Language.English);
+			yield return Shot("60-vroom-app");
+			foreach (var room in Catalog.Rooms)
 			{
-				Assert.IsTrue(_game.Do(_ => _game.Designs.Use(number, "https://example.com/?project=00000000000000000000000000000001")));
-				var view = _game.Building.Rooms.First(room => room.Number == number);
-				for (var i = 0; i < 300 && !_game.Designs.IsShown(number); i++) yield return null;
-				Assert.IsNull(_game.Designs.ProblemOf(number));
-				Assert.IsTrue(_game.Designs.IsShown(number));
-				yield return null;
-				Assert.IsFalse(view.Set.activeSelf);
-				var rect = HotelPlan.RoomRect(number);
-				var bounds = new Bounds();
-				for (var i = 0; i < 60; i++) yield return null;
-				foreach (var part in view.Furnished.transform.Find("Design " + number).GetComponentsInChildren<Renderer>())
-					if (bounds.size == Vector3.zero) bounds = part.bounds; else bounds.Encapsulate(part.bounds);
-				Assert.Greater(bounds.min.x, rect.xMin - 0.3f);
-				Assert.Less(bounds.max.x, rect.xMax + 0.3f);
-				Assert.Greater(bounds.min.z, rect.yMin - 0.3f);
-				Assert.Less(bounds.max.z, rect.yMax + 0.3f);
+				var area = HotelPlan.RoomRect(room.Number);
+				Assert.Less(area.width, 5f, room.Number + " is one of the drawn rooms");
+				var bed = WorkPlaces.Of(Place.Bed, room.Number).Stand;
+				Assert.IsTrue(area.Contains(new Vector2(bed.x, bed.z)), "The bed of " + room.Number + " is reached inside it");
 			}
-			_screens.OpenApp(Apps.Rooms);
-			yield return null;
-			yield return Press("Room 203");
-			yield return Press("LookAt");
-			_screens.Overhead.Snap();
-			yield return null;
-			var middle = HotelPlan.RoomRect(203).center;
-			var seen = Camera.main.WorldToViewportPoint(new Vector3(middle.x, HotelPlan.FloorHeight, middle.y));
-			Assert.AreEqual(0.5f, seen.x, 0.1f);
-			Assert.AreEqual(0.5f, seen.y, 0.1f);
-			yield return Pass(3_000);
-			yield return Shot("60-vroom");
-			foreach (var (id, problem) in new[] { ("00000000000000000000000000000002", "This design is bigger than the room"), ("00000000000000000000000000000009", "VRoom has no project with this id") })
+			// A way from the front door to a room upstairs has no gap that is walked through a wall.
+			var way = HotelPlan.Way(HotelPlan.Street(true), HotelPlan.InRoom(205, 0f, 0f, 0f));
+			Assert.Greater(way.Length, 5);
+			var door = HotelPlan.Street(true).Out[1];
+			var outside = HotelPlan.Way(HotelPlan.InRoom(205, 0f, 0f, 0f), HotelPlan.Street(true));
+			Assert.IsTrue(outside.Any(point => Vector3.Distance(point, door) < 0.5f), "A guest leaves through the front door");
+			Assert.IsTrue(shell.All(box => box != null && box.enabled), "The floors and the stair hold");
+			_screens.OpenApp(null);
+			for (var floor = 0; floor < HotelPlan.Floors; floor++)
 			{
-				_game.Do(_ => _game.Designs.Use(203, id));
-				for (var i = 0; i < 300 && _game.Designs.ProblemOf(203) == null; i++) yield return null;
-				Assert.AreEqual(problem, _game.Designs.ProblemOf(203));
-				Assert.IsTrue(_game.Building.Rooms.First(room => room.Number == 203).Set.activeSelf);
+				_game.Look(floor);
+				_screens.Overhead.Snap();
+				yield return Pass(3_000);
+				yield return Shot("61-vroom-floor" + (floor + 1));
 			}
-			// The usual furniture comes back.
-			_game.Do(hotel => hotel.SetDesign(206, null));
-			yield return null;
-			Assert.IsTrue(_game.Building.Rooms.First(room => room.Number == 206).Set.activeSelf);
+			_game.Work(RoleIds.Receptionist);
+			for (var i = 0; i < 30; i++) yield return null;
+			yield return Shot("62-vroom-inside");
+			yield return Press("EndWork");
+			yield return Press("Close");
+			// A project of one floor draws the first floor only.
+			_game.Do(_ => _game.Designs.Use("00000000000000000000000000000003"));
+			for (var i = 0; i < 300 && (_game.Designs.IsShown(1) || !_game.Designs.IsShown(0)); i++) yield return null;
+			Assert.IsTrue(_game.Designs.IsShown(0));
+			Assert.IsFalse(_game.Designs.IsShown(1));
+			Assert.AreEqual(4.5f, HotelPlan.RoomRect(201).width, 0.01f);
+			// A design that does not do leaves the walls of the hotel.
+			foreach (var (id, problem) in new[]
+			{
+				("00000000000000000000000000000001", "The first floor needs three rooms with a bed, each with its own walls"),
+				("00000000000000000000000000000002", "This design is bigger than the hotel"),
+				("00000000000000000000000000000009", "VRoom has no project with this id"),
+			})
+			{
+				_game.Do(_ => _game.Designs.Use(id));
+				for (var i = 0; i < 300 && _game.Designs.Problem == null; i++) yield return null;
+				Assert.AreEqual(problem, _game.Designs.Problem);
+				Assert.IsFalse(_game.Designs.IsShown(0));
+				Assert.AreEqual(4.5f, HotelPlan.RoomRect(101).width, 0.01f);
+			}
 		}
 
 		/// <summary>A text without an id changes nothing.</summary>
 		[UnityTest]
-		public IEnumerator Design_WithoutAnId_KeepsTheFurniture()
+		public IEnumerator Design_WithoutAnId_KeepsTheWalls()
 		{
 			yield return Grown(1);
-			_screens.OpenApp(Apps.Rooms);
+			_screens.OpenApp(Apps.Designs);
 			yield return null;
-			_game.Do(_ => _game.Designs.Use(101, "no id here!"));
-			Assert.IsNull(_game.Hotel.RoomOf(101).Design);
+			_game.Do(_ => _game.Designs.Use("no id here!"));
+			Assert.IsNull(_game.Hotel.State.Design);
 		}
 
 		/// <summary>A picture of what the player sees. The screens are drawn over the world without its light and colour effects, as in the game.</summary>

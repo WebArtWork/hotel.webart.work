@@ -43,15 +43,19 @@ namespace WebArtWork.Hotel.EditorTools
 
 			foreach (var floor in new[] { low, high }) Outer(floor, floor == low);
 			var front = Facade(house);
+			InsideParts.Clear();
 			foreach (var place in Catalog.Rooms) rooms.Add(Room(place.Floor == 0 ? low : high, place));
 			Lobby(low);
 			Stairs(low, high);
+			WorkTools(low, high);
 			foreach (var (x, z) in new[] { (-6.5f, -2.5f), (0f, -2.5f), (6f, -2.5f), (6.8f, 4f) }) lamps.Add(Lamp(low, x, z, 7.5f));
 			foreach (var x in new[] { -6f, 0f, 6f }) lamps.Add(Lamp(high, x, HotelPlan.Corridor, 6f));
 
 			building.Rooms = rooms.ToArray();
 			building.LowerOnly = new[] { Find(low, "Edge").gameObject };
 			building.UpperOnly = new[] { high.gameObject, front };
+			building.Inside = Inside(house);
+			building.InsideParts = InsideParts.ToArray();
 			return building;
 		}
 
@@ -151,6 +155,9 @@ namespace WebArtWork.Hotel.EditorTools
 			side.localScale = new Vector3(mirror, 1f, 1f);
 			view.Set = side.gameObject;
 			Furnish(side, place.Kind, half, deep, view);
+			Radiator(side, half);
+			BathHigh(side, half, deep);
+			RoomBlocks(side, place.Kind, half, deep, mirror);
 			var lamp = Lamp(room, 0.6f, 0.4f, 4.5f);
 			lamp.intensity = 4f;
 			lamp.enabled = false;

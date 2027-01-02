@@ -22,13 +22,17 @@ namespace WebArtWork.Hotel
 		public double RepairLeft;
 		/// <summary>A master from outside comes on this tick; 0 when none was called.</summary>
 		public long MasterAt;
-		/// <summary>The id of a VRoom project that furnishes this room; null for the furniture of the game.</summary>
-		public string Design;
 
+		/// <summary>Somebody looked after the details: the next guest finds the room worth its price.</summary>
+		public bool Care;
+		/// <summary>The day somebody checked that everything works; 0 when nobody did.</summary>
+		public long CheckedDay;
+
+		public bool ShouldSerializeCare() => Care;
+		public bool ShouldSerializeCheckedDay() => CheckedDay != 0;
 		public bool ShouldSerializeWorkLeft() => WorkLeft != 0;
 		public bool ShouldSerializeBroken() => Broken != null;
 		public bool ShouldSerializeRepairLeft() => RepairLeft != 0;
-		public bool ShouldSerializeDesign() => Design != null;
 		public bool ShouldSerializeMasterAt() => MasterAt != 0;
 	}
 
@@ -60,6 +64,9 @@ namespace WebArtWork.Hotel
 		public int Breakfasts;
 		public int BadNights;
 		public int Services;
+		/// <summary>The details of the room were looked after before they came.</summary>
+		public bool Care;
+		public bool ShouldSerializeCare() => Care;
 		/// <summary>Who checked them in, for the review.</summary>
 		public string StaffId;
 
@@ -95,9 +102,9 @@ namespace WebArtWork.Hotel
 	{
 		public long Day;
 		public int Arrivals, Departures, Occupied, Rooms, Lost;
-		public double Sales, Breakfast, Commission, Wages, Rent, Utilities, Laundry, Food, Software, Taxes, Repairs;
+		public double Sales, Breakfast, Walks, Commission, Wages, Rent, Utilities, Laundry, Food, Software, Taxes, Repairs;
 
-		public double Income => Sales + Breakfast;
+		public double Income => Sales + Breakfast + Walks;
 		public double Costs => Commission + Wages + Rent + Utilities + Laundry + Food + Software + Taxes + Repairs;
 		public double Profit => Income - Costs;
 		public bool ShouldSerializeIncome() => false;
@@ -116,7 +123,7 @@ namespace WebArtWork.Hotel
 		public void Add(Ledger d)
 		{
 			Arrivals += d.Arrivals; Departures += d.Departures; Occupied += d.Occupied; Rooms += d.Rooms; Lost += d.Lost;
-			Sales += d.Sales; Breakfast += d.Breakfast; Commission += d.Commission; Wages += d.Wages; Rent += d.Rent; Utilities += d.Utilities;
+			Sales += d.Sales; Breakfast += d.Breakfast; Walks += d.Walks; Commission += d.Commission; Wages += d.Wages; Rent += d.Rent; Utilities += d.Utilities;
 			Laundry += d.Laundry; Food += d.Food; Software += d.Software; Taxes += d.Taxes; Repairs += d.Repairs;
 		}
 	}
@@ -147,6 +154,15 @@ namespace WebArtWork.Hotel
 		/// <summary>How long the owner worked with their hands today.</summary>
 		public int OwnerTicks;
 
+		/// <summary>Breakfasts that the player has prepared for the next morning.</summary>
+		public int Portions;
+		/// <summary>Requests the player has answered: all of them, and those of one day.</summary>
+		public long HandRequests;
+		public long HandDay;
+		public int HandToday;
+		/// <summary>Good tasks by the id of the skill.</summary>
+		public Dictionary<string, int> Learned = new Dictionary<string, int>();
+
 		public List<Employee> Team = new List<Employee>();
 		/// <summary>The player changed the plan of the week, so it is not made again.</summary>
 		public bool OwnPlan;
@@ -163,6 +179,16 @@ namespace WebArtWork.Hotel
 		public ReviewBook Reviews = new ReviewBook();
 		public double YearSales;
 		public int Year;
+
+		/// <summary>Where the hotel stands and how its rooms look; null for the first ones.</summary>
+		public string PlaceId, StyleId;
+		public List<string> OwnedStyles = new List<string>();
+		public List<string> Equipment = new List<string>();
+		public bool PowerCuts = true;
+		/// <summary>The VRoom project the hotel is built like; null for the walls of the hotel.</summary>
+		public string Design;
+		/// <summary>The last day somebody did by hand a walk, the books or a post.</summary>
+		public long WalkDay, BooksDay, PostDay;
 
 		public Ledger Today = new Ledger();
 		public Ledger Total = new Ledger();

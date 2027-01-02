@@ -127,11 +127,10 @@ namespace WebArtWork.Hotel
 			return null;
 		}
 
-		/// <summary>A design made in VRoom, or null for the furniture of the game. Only a look: the kind of the room and its price stay.</summary>
-		public string SetDesign(int number, string design)
+		/// <summary>Builds the hotel like a project of VRoom; null brings the walls of the hotel back.</summary>
+		public string SetDesign(string design)
 		{
-			if (!(RoomOf(number) is Room room)) return "Furnish the room first";
-			room.Design = design;
+			State.Design = design;
 			return null;
 		}
 
@@ -152,7 +151,7 @@ namespace WebArtWork.Hotel
 		{
 			var price = Catalog.KindOf(number).Price * Catalog.PriceFactors[State.PriceLevel];
 			if (Has(Parts.Analytics)) price *= Math.Max(0.93, Math.Min(1.15, Season(day)));
-			return Math.Round(price / 10) * 10;
+			return Math.Round(price * Place.Wallet / 10) * 10;
 		}
 
 		// ---- Time ----
@@ -206,17 +205,32 @@ namespace WebArtWork.Hotel
 			day.Rooms = s.Rooms.Count;
 			day.Occupied = Occupied;
 			var people = 0;
+			var cut = PowerCutOn(Day);
 			foreach (var booking in s.Bookings)
 			{
 				if (booking.Stage != Stage.Staying) continue;
 				people += booking.People;
 				var room = RoomOf(booking.Room);
-				if (room.Broken != null || booking.From < Day && room.ServedDay != Day) booking.BadNights++;
+				if (room.Broken != null || booking.From < Day && room.ServedDay != Day || cut && !Owns(EquipmentIds.Generator)) booking.BadNights++;
 			}
-			day.Rent = Catalog.Rent;
-			day.Utilities = Catalog.UtilitiesEmpty + Catalog.UtilitiesRoom * day.Occupied;
-			day.Laundry += Catalog.LaundryNight * day.Occupied;
+			day.Rent = Place.Rent;
+			day.Utilities = Catalog.UtilitiesEmpty + Catalog.UtilitiesRoom * day.Occupied + (cut && Owns(EquipmentIds.Generator) ? Fuel : 0);
+			day.Laundry += Catalog.LaundryNight * day.Occupied * LaundryPart;
 			day.Software = (Program?.MonthFee ?? 0) / 30.0;
+			// The guide walks with guests in the morning, unless somebody has done it by hand today.
+			if (Count(RoleIds.Guide) > 0 && s.WalkDay != Day)
+			{
+				day.Walks += WalkMoney;
+				s.Cash += WalkMoney;
+			}
+			if (BooksAreKept)
+			{
+				day.Utilities *= 1 - BookSaving;
+				day.Laundry *= 1 - BookSaving;
+				// Food was paid when breakfast was served: the account gets the saving back.
+				s.Cash += day.Food * BookSaving;
+				day.Food *= 1 - BookSaving;
+			}
 			var wages = 0.0;
 			foreach (var employee in s.Team)
 				for (var shift = 0; shift < Clock.Shifts; shift++)
@@ -243,8 +257,19 @@ namespace WebArtWork.Hotel
 
 		public const string OutOfMoney = "out-of-money";
 
+		/// <summary>The accountant saves this part of light, water, linen and food.</summary>
+		public const double BookSaving = 0.15;
+		/// <summary>Two of five guests like to walk, and pay this each.</summary>
+		const double WalkPrice = 250, WalkShare = 0.4;
+
+		public double WalkMoney => Math.Round(PeopleInRooms * WalkShare) * WalkPrice;
+		bool BooksAreKept => Count(RoleIds.Accountant) > 0 || State.BooksDay == Day;
+
 		/// <summary>The sole trader pays group 2 while sales and people allow it, then group 3.</summary>
 		public int TaxGroup => State.YearSales > Taxes2026.Group2Limit || State.Team.Count > Taxes2026.Group2People ? 3 : 2;
+
+		double LaundryPart => Owns(EquipmentIds.Washer) ? 0.5 : 1;
+		double FoodPrice => Catalog.BreakfastFood * (Owns(EquipmentIds.Kitchen) ? 0.8 : 1);
 
 		double TaxOf(double income)
 		{

@@ -22,9 +22,11 @@ namespace WebArtWork.Hotel
 		public DayLight DayLight;
 		public WeatherView Weather;
 		public AutoUpdater Updater;
+		public HotelSounds Sounds;
 		public PersonView PersonPrefab;
 		public Material Basis;
 		public HotelBuilding Building;
+		public RolePlay Play;
 		public Light[] Lamps = new Light[0];
 
 		/// <summary>Set before the scene loads to keep tests away from the save of the player.</summary>
@@ -34,7 +36,7 @@ namespace WebArtWork.Hotel
 
 		public Hotel Hotel { get; private set; }
 		public PeopleView People { get; private set; }
-		public RoomDesigns Designs { get; private set; }
+		public HotelDesigns Designs { get; private set; }
 
 		/// <summary>Something was decided: the screens draw themselves again.</summary>
 		public event Action Changed;
@@ -60,7 +62,7 @@ namespace WebArtWork.Hotel
 			Hotel = new Hotel(state);
 			People = new GameObject("People").AddComponent<PeopleView>();
 			People.Begin(this);
-			Designs = gameObject.AddComponent<RoomDesigns>();
+			Designs = gameObject.AddComponent<HotelDesigns>();
 			Designs.Begin(this);
 			Designs.Changed += () => Changed?.Invoke();
 			DayLight.Use(Lamps);
@@ -112,7 +114,11 @@ namespace WebArtWork.Hotel
 			if (paused) Save();
 		}
 
-		void OnApplicationQuit() => Save();
+		void OnApplicationQuit()
+		{
+			Play.End();
+			Save();
+		}
 
 		public void Save()
 		{
@@ -127,6 +133,7 @@ namespace WebArtWork.Hotel
 		{
 			var problem = decision(Hotel);
 			if (problem != null) Told?.Invoke(Say.It(problem), false);
+			Sounds.Play(problem == null ? HotelSound.Click : HotelSound.No);
 			Save();
 			Changed?.Invoke();
 			return problem == null;
@@ -138,6 +145,20 @@ namespace WebArtWork.Hotel
 			Changed?.Invoke();
 		}
 
+		/// <summary>The player begins to work in a role. A new shift ends the one before.</summary>
+		public void Work(string roleId)
+		{
+			Play.Begin(roleId);
+			Changed?.Invoke();
+		}
+
+		public void FinishWork()
+		{
+			Play.End();
+			Save();
+			Changed?.Invoke();
+		}
+
 		public void ChooseLanguage(Language language)
 		{
 			Say.Choose(language);
@@ -146,6 +167,7 @@ namespace WebArtWork.Hotel
 
 		public void StartAgain()
 		{
+			Play.End();
 			Hotel = new Hotel(new HotelState { StartDate = BusinessCalendar.NumberOf(DateTime.Today), Seed = Now() % 100000 });
 			People.Clear();
 			Save();
@@ -155,8 +177,12 @@ namespace WebArtWork.Hotel
 		// ---- What happens ----
 
 		void IHotelListener.Booked(Booking booking) { }
-		void IHotelListener.Came(Booking booking) { }
-		void IHotelListener.CheckedIn(Booking booking) => Paid?.Invoke(booking.Price, HotelPlan.DeskAt + Vector3.up * 1.6f);
+		void IHotelListener.Came(Booking booking) => Sounds.Play(HotelSound.DoorBell);
+		void IHotelListener.CheckedIn(Booking booking)
+		{
+			Sounds.Play(HotelSound.Coin);
+			Paid?.Invoke(booking.Price, HotelPlan.DeskAt + Vector3.up * 1.6f);
+		}
 		void IHotelListener.Left(Booking booking) { }
 		void IHotelListener.TurnedAway(Booking booking) => Told?.Invoke(Say.It("{0} waited too long and went away", Say.It(booking.Name)), false);
 		void IHotelListener.Cleaned(Room room) { }
@@ -165,6 +191,7 @@ namespace WebArtWork.Hotel
 		void IHotelListener.Reviewed(Review review) { }
 		void IHotelListener.DayEnded(Ledger day)
 		{
+			Sounds.Play(HotelSound.DayEnd);
 			Told?.Invoke(Say.It("Day finished: {0}", ITKamianets.Engine.SimUi.UiKit.Signed(day.Profit)), day.Profit >= 0);
 			Changed?.Invoke();
 		}

@@ -5,7 +5,7 @@ using ITKamianets.Engine.SimUi;
 namespace WebArtWork.Hotel
 {
 	/// <summary>A real product that the player uses in the game. Id and plans go into the save: never rename them.</summary>
-	public abstract class GameSoftware
+	public abstract class GameSoftware : IProgramLook
 	{
 		public abstract string Id { get; }
 		public abstract string Name { get; }
@@ -14,6 +14,8 @@ namespace WebArtWork.Hotel
 		/// <summary>The real site, with https.</summary>
 		public abstract string Site { get; }
 		public virtual string Logo => Id;
+		/// <summary>The colours of its own site.</summary>
+		public abstract CrmTheme Theme { get; }
 		public string Address => new Uri(Site).Host;
 	}
 
@@ -48,11 +50,10 @@ namespace WebArtWork.Hotel
 	}
 
 	/// <summary>The program that runs the hotel.</summary>
-	public abstract class HotelSoftware : GameSoftware, IProgramLook
+	public abstract class HotelSoftware : GameSoftware
 	{
 		/// <summary>From the cheapest to the dearest. The first one is free.</summary>
 		public abstract IReadOnlyList<Plan> Plans { get; }
-		public abstract CrmTheme Theme { get; }
 	}
 
 	/// <summary>All software of the game.</summary>
@@ -61,6 +62,8 @@ namespace WebArtWork.Hotel
 		public static readonly HotelSoftware Hotel = new HotelUpwork();
 		public static readonly GameSoftware Hiring = new EduDbSoftware();
 		public static readonly GameSoftware Interiors = new VRoomSoftware();
+		/// <summary>In the order they stand on the tablet.</summary>
+		public static readonly IReadOnlyList<GameSoftware> All = new[] { Hotel, Hiring, Interiors };
 
 		public static Plan Plan(string id)
 		{

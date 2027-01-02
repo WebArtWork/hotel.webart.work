@@ -50,18 +50,77 @@ namespace WebArtWork.Hotel.Tests
 		}
 
 		[Test]
+		public void PlaceStyleAndEquipment_ChangeTheBusiness()
+		{
+			var plain = New(10, "pro", Everybody);
+			var better = New(10, "pro", Everybody);
+			Assert.IsNull(better.UseStyle(StyleIds.Carpathian));
+			Assert.Greater(better.RequestsNow, plain.RequestsNow);
+			Assert.AreEqual("In use", better.UseStyle(StyleIds.Carpathian));
+			Assert.IsNull(better.UseStyle(StyleIds.Classic));
+			var cash = better.State.Cash;
+			Assert.IsNull(better.UseStyle(StyleIds.Carpathian), "A style that was bought costs nothing again.");
+			Assert.AreEqual(cash, better.State.Cash);
+
+			foreach (var device in Hotel.Devices) Assert.IsNull(better.Buy(device.Id));
+			Assert.AreEqual("Bought", better.Buy(EquipmentIds.Generator));
+
+			Assert.AreEqual("Close the hotel first", better.Move(PlaceIds.Centre));
+			better.Advance(Day * 4);
+			better.SetOpen(false);
+			var price = better.PriceOf(101, better.Day);
+			Assert.IsNull(better.Move(PlaceIds.Centre));
+			Assert.Greater(better.PriceOf(101, better.Day), price);
+			Assert.IsFalse(better.State.Bookings.Any(b => b.Holds), "A move ends the bookings.");
+			Assert.AreEqual(0, better.Occupied);
+			Assert.IsNull(better.SetOpen(true));
+			better.Advance(Day * 10);
+			Assert.Greater(better.State.Total.Rent, plain.State.Total.Rent);
+		}
+
+		[Test]
+		public void PowerCuts_HappenInWinter_AndCanBeSwitchedOff()
+		{
+			var hotel = New(3, null);
+			var cuts = Enumerable.Range(6, 365).Count(day => hotel.PowerCutOn(day));
+			Assert.That(cuts, Is.InRange(10, 70));
+			hotel.SetPowerCuts(false);
+			Assert.IsFalse(Enumerable.Range(6, 365).Any(day => hotel.PowerCutOn(day)));
+		}
+
+		[Test]
+		public void Guide_Accountant_AndMarketing_Matter()
+		{
+			var plain = New(10, "pro", RoleIds.Receptionist);
+			var more = New(10, "pro", RoleIds.Receptionist, RoleIds.Guide, RoleIds.Accountant, RoleIds.Marketing);
+			Assert.Greater(more.RequestsNow, plain.RequestsNow);
+			plain.Advance(Day * 20L);
+			more.Advance(Day * 20L);
+			Assert.Greater(more.State.Total.Walks, 0);
+			Assert.Less(more.State.Total.Utilities / more.State.Total.Occupied, plain.State.Total.Utilities / plain.State.Total.Occupied);
+
+			var byHand = New(10, "pro");
+			byHand.Advance(Day * 8L);
+			Assert.IsTrue(byHand.CanWalk && byHand.CanKeepBooks && byHand.CanPost);
+			Assert.Greater(byHand.FinishWalk(1), 0);
+			byHand.FinishBooks(1);
+			byHand.FinishPost(1);
+			Assert.IsFalse(byHand.CanWalk || byHand.CanKeepBooks || byHand.CanPost, "Once a day each.");
+		}
+
+		[Test]
 		public void Save_ComesBack_AndGoesOnTheSame()
 		{
 			var folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 			try
 			{
 				var hotel = New(10, "pro", Everybody);
-				hotel.SetDesign(101, "abc");
+				hotel.SetDesign("abc");
 				hotel.Advance(Day * 5 + 300);
 				Assert.IsTrue(new HotelSave(folder).Write(hotel.State));
 				var back = new Hotel(new HotelSave(folder).LoadOrNew());
 				Assert.AreEqual(JsonConvert.SerializeObject(hotel.State), JsonConvert.SerializeObject(back.State));
-				Assert.AreEqual("abc", back.RoomOf(101).Design);
+				Assert.AreEqual("abc", back.State.Design);
 				hotel.Advance(Day * 3);
 				back.Advance(Day * 3);
 				Assert.AreEqual(JsonConvert.SerializeObject(hotel.State), JsonConvert.SerializeObject(back.State));
@@ -231,8 +290,8 @@ namespace WebArtWork.Hotel.Tests
 		[Test]
 		public void EveryName_IsTranslated()
 		{
-			var names = Catalog.FirstNames.Concat(Catalog.GuestNames).Concat(Catalog.PriceNames).Concat(Catalog.Kinds.Select(k => k.Name)).Concat(Catalog.Roles.Select(r => r.Name)).Concat(Apps.All)
-				.Concat(new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Owner", "RECEPTION", "HOTEL", "Tablet", "Settings", "Hire", "Skill", "Week", "Choose", "Close", "Open", "Closed" })
+			var names = Catalog.FirstNames.Concat(Catalog.GuestNames).Concat(Catalog.PriceNames).Concat(Catalog.Kinds.Select(k => k.Name)).Concat(Catalog.Roles.Select(r => r.Name)).Concat(Apps.All).Concat(Skills.All.Select(s => s.Name)).Concat(Enum.GetValues(typeof(Place)).Cast<Place>().Select(PlayScreen.Name))
+				.Concat(new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Owner", "RECEPTION", "HOTEL", "Tablet", "Settings", "Hire", "Skill", "Week", "Choose", "Close", "Open", "Closed", "Work", "Begin", "Phone", "Perfect!", "Too early", "Too late", "Right!", "No: {0}", "The change was {0}" })
 				.Concat(Enum.GetValues(typeof(Stage)).Cast<Stage>().Select(GameTexts.StageOf)).Concat(BreakIds.All.Select(GameTexts.Broken));
 			CollectionAssert.IsEmpty(names.Where(name => !Say.Has(name)));
 		}
