@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ITKamianets.Engine.Business;
 using ITKamianets.Engine.Service;
+using ITKamianets.Engine.Team;
 
 namespace WebArtWork.Hotel
 {

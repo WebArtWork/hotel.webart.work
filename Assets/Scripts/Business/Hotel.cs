@@ -113,7 +113,7 @@ namespace WebArtWork.Hotel
 		{
 			if (RoomOf(number) != null) return "Ready";
 			var plan = Program;
-			if (plan != null && State.Rooms.Count >= plan.Rooms) return "Your plan has no place for more rooms";
+			if (plan != null && State.Rooms.Count >= plan.Size) return "Your plan has no place for more rooms";
 			return State.Cash < Catalog.KindOf(number).Furnish ? "Not enough money" : null;
 		}
 

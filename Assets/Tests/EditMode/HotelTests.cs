@@ -7,6 +7,7 @@ using ITKamianets.Engine.Language;
 using ITKamianets.Engine.Language.EditorTools;
 using Newtonsoft.Json;
 using NUnit.Framework;
+using ITKamianets.Engine.Team;
 
 namespace WebArtWork.Hotel.Tests
 {
