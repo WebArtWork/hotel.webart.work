@@ -12,6 +12,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
+using ITKamianets.Engine.Software;
 
 namespace WebArtWork.Hotel.Tests
 {

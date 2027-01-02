@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ITKamianets.Engine.SimUi;
+using ITKamianets.Engine.Software;
 
 namespace WebArtWork.Hotel
 {
@@ -12,11 +13,11 @@ namespace WebArtWork.Hotel
 		public override string About => "Bookings, guests, payments, cleaning and messages for independent hotels.";
 		public override string Site => "https://hotelup.work";
 
-		public override IReadOnlyList<Plan> Plans { get; } = new[]
+		public override IReadOnlyList<SoftwarePlan> Plans { get; } = new[]
 		{
-			new Plan { Id = "start", Name = "Start", MonthFee = 0, Rooms = 10, People = 3, Adds = "Booking calendar, requests from the website, team", Parts = Parts.Calendar | Parts.Requests },
-			new Plan { Id = "pro", Name = "Pro", MonthFee = 799, Rooms = 30, People = 15, Adds = "Adds the overview, guests, payments, cleaning, messages and booking platforms", Parts = Parts.Calendar | Parts.Requests | Parts.Channels | Parts.Housekeeping | Parts.Messages | Parts.Payments },
-			new Plan { Id = "enterprise", Name = "Enterprise", MonthFee = 1299, Rooms = 1000, People = 1000, Adds = "Adds sales analytics, automations and Hotel AI", Parts = Parts.Calendar | Parts.Requests | Parts.Channels | Parts.Housekeeping | Parts.Messages | Parts.Payments | Parts.Analytics },
+			new SoftwarePlan { Id = "start", Name = "Start", MonthFee = 0, Size = 10, People = 3, Adds = "Booking calendar, requests from the website, team", Parts = (int)(Parts.Calendar | Parts.Requests) },
+			new SoftwarePlan { Id = "pro", Name = "Pro", MonthFee = 799, Size = 30, People = 15, Adds = "Adds the overview, guests, payments, cleaning, messages and booking platforms", Parts = (int)(Parts.Calendar | Parts.Requests | Parts.Channels | Parts.Housekeeping | Parts.Messages | Parts.Payments) },
+			new SoftwarePlan { Id = "enterprise", Name = "Enterprise", MonthFee = 1299, Size = 1000, People = 1000, Adds = "Adds sales analytics, automations and Hotel AI", Parts = (int)(Parts.Calendar | Parts.Requests | Parts.Channels | Parts.Housekeeping | Parts.Messages | Parts.Payments | Parts.Analytics) },
 		};
 
 		// The gold of the site with the darker gold of its letters for buttons, so white letters stay readable.

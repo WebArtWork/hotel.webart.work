@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ITKamianets.Engine.Team;
 
 namespace WebArtWork.Hotel
 {
@@ -29,17 +30,6 @@ namespace WebArtWork.Hotel
 	public static class ReasonIds
 	{
 		public const string Fast = "fast", Wait = "wait", Clean = "clean", Dirty = "dirty", Breakfast = "breakfast", NoBreakfast = "no-breakfast", Works = "works", Broken = "broken", Price = "price", Dear = "dear", NoRoom = "no-room";
-	}
-
-	public sealed class Role
-	{
-		public string Id, Name, Duties, Effect;
-		/// <summary>For a shift of eight hours.</summary>
-		public int Wage;
-		/// <summary>Shifts of the day in which this work is done: 0 is 7:00 to 15:00, 1 to 23:00, 2 the night.</summary>
-		public int[] Shifts;
-		/// <summary>People that can be hired.</summary>
-		public int Limit;
 	}
 
 	public sealed class RoomKind
@@ -89,16 +79,16 @@ namespace WebArtWork.Hotel
 		};
 
 		/// <summary>The words are those of https://edudb.webart.work/business/hotel.</summary>
-		public static readonly IReadOnlyList<Role> Roles = new[]
+		public static readonly IReadOnlyList<TeamRole> Roles = new[]
 		{
-			new Role { Id = RoleIds.Receptionist, Name = "Receptionist", Wage = 1000, Shifts = new[] { 0, 1, 2 }, Limit = 5, Duties = "Meets guests, gives keys, takes payments", Effect = "Guests get their key quickly, and the phone is answered" },
-			new Role { Id = RoleIds.Housekeeper, Name = "Housekeeper", Wage = 850, Shifts = new[] { 0, 1 }, Limit = 4, Duties = "Cleans rooms and changes the linen", Effect = "Rooms are ready before the next guest comes" },
-			new Role { Id = RoleIds.Cook, Name = "Cook", Wage = 950, Shifts = new[] { 0 }, Limit = 2, Duties = "Makes breakfast from 7:00 to 10:00", Effect = "Breakfast earns money and good reviews" },
-			new Role { Id = RoleIds.Manager, Name = "Booking manager", Wage = 1150, Shifts = new[] { 0 }, Limit = 1, Duties = "Answers requests and looks after prices", Effect = "More guests book directly, without a commission" },
-			new Role { Id = RoleIds.Maintenance, Name = "Maintenance worker", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Repairs what breaks and checks the rooms", Effect = "Less breaks, and no master from outside is needed" },
-			new Role { Id = RoleIds.Guide, Name = "Guide", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Shows guests the town and tells its history", Effect = "Guests pay for walks" },
-			new Role { Id = RoleIds.Accountant, Name = "Accountant", Wage = 500, Shifts = new[] { 0 }, Limit = 1, Duties = "Counts money, pays bills and taxes", Effect = "Light, water, linen and food cost less" },
-			new Role { Id = RoleIds.Marketing, Name = "Marketing specialist", Wage = 700, Shifts = new[] { 0 }, Limit = 1, Duties = "Writes about the hotel and watches what brings guests", Effect = "More people ask for a room" },
+			new TeamRole { Id = RoleIds.Receptionist, Name = "Receptionist", Wage = 1000, Shifts = new[] { 0, 1, 2 }, Limit = 5, Duties = "Meets guests, gives keys, takes payments", Effect = "Guests get their key quickly, and the phone is answered" },
+			new TeamRole { Id = RoleIds.Housekeeper, Name = "Housekeeper", Wage = 850, Shifts = new[] { 0, 1 }, Limit = 4, Duties = "Cleans rooms and changes the linen", Effect = "Rooms are ready before the next guest comes" },
+			new TeamRole { Id = RoleIds.Cook, Name = "Cook", Wage = 950, Shifts = new[] { 0 }, Limit = 2, Duties = "Makes breakfast from 7:00 to 10:00", Effect = "Breakfast earns money and good reviews" },
+			new TeamRole { Id = RoleIds.Manager, Name = "Booking manager", Wage = 1150, Shifts = new[] { 0 }, Limit = 1, Duties = "Answers requests and looks after prices", Effect = "More guests book directly, without a commission" },
+			new TeamRole { Id = RoleIds.Maintenance, Name = "Maintenance worker", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Repairs what breaks and checks the rooms", Effect = "Less breaks, and no master from outside is needed" },
+			new TeamRole { Id = RoleIds.Guide, Name = "Guide", Wage = 900, Shifts = new[] { 0 }, Limit = 1, Duties = "Shows guests the town and tells its history", Effect = "Guests pay for walks" },
+			new TeamRole { Id = RoleIds.Accountant, Name = "Accountant", Wage = 500, Shifts = new[] { 0 }, Limit = 1, Duties = "Counts money, pays bills and taxes", Effect = "Light, water, linen and food cost less" },
+			new TeamRole { Id = RoleIds.Marketing, Name = "Marketing specialist", Wage = 700, Shifts = new[] { 0 }, Limit = 1, Duties = "Writes about the hotel and watches what brings guests", Effect = "More people ask for a room" },
 		};
 
 		public static readonly double[] PriceFactors = { 0.85, 1, 1.18 };
@@ -123,7 +113,7 @@ namespace WebArtWork.Hotel
 			"Olha", "Matvii", "Polina", "Oleh", "Ruslana", "Pavlo", "Svitlana", "Rostyslav", "Tamara", "Semen", "Uliana", "Stepan",
 		};
 
-		public static Role Role(string id)
+		public static TeamRole Role(string id)
 		{
 			foreach (var role in Roles)
 				if (role.Id == id) return role;

@@ -11,6 +11,7 @@ using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using ITKamianets.Engine.Software;
 
 namespace WebArtWork.Hotel.EditorTools
 {

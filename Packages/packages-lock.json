@@ -117,6 +117,16 @@
       },
       "hash": "a5c3113862c1e9077837606eec111c03d74539f2"
     },
+    "com.itkamianets.3d-unity-software": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-software.git#c0b7e1b45940a47c6e9c7527446a0c34e8e6aafa",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.itkamianets.3d-unity-language": "0.1.0",
+        "com.itkamianets.3d-unity-simui": "0.1.0"
+      },
+      "hash": "c0b7e1b45940a47c6e9c7527446a0c34e8e6aafa"
+    },
     "com.itkamianets.3d-unity-street": {
       "version": "https://github.com/IT-Kamianets/3d-unity-street.git#v0.1.0",
       "depth": 0,
@@ -134,6 +144,16 @@
       "source": "git",
       "dependencies": {},
       "hash": "b8dbb92bbeeba4957fc2ef206ee234c2ec73edd4"
+    },
+    "com.itkamianets.3d-unity-team": {
+      "version": "https://github.com/IT-Kamianets/3d-unity-team.git#affd6589649ebc5f2f4d21ff0bdfed4e77c2c49d",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.itkamianets.3d-unity-business": "0.1.0",
+        "com.itkamianets.3d-unity-service": "0.2.0"
+      },
+      "hash": "affd6589649ebc5f2f4d21ff0bdfed4e77c2c49d"
     },
     "com.itkamianets.3d-unity-topdown-camera": {
       "version": "https://github.com/IT-Kamianets/3d-unity-topdown-camera.git#v0.2.0",

@@ -2,6 +2,8 @@
 	"name": "WebArtWork.Hotel",
 	"rootNamespace": "WebArtWork.Hotel",
 	"references": [
+		"ITKamianets.Engine.Team",
+		"ITKamianets.Engine.Software",
 		"ITKamianets.Engine.Business",
 		"ITKamianets.Engine.Core",
 		"ITKamianets.Engine.Input",

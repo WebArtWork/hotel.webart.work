@@ -7,6 +7,8 @@ using ITKamianets.Engine.SimUi;
 using ITKamianets.Engine.UI;
 using UnityEngine;
 using UnityEngine.UI;
+using ITKamianets.Engine.Software;
+using ITKamianets.Engine.Team;
 
 namespace WebArtWork.Hotel
 {
@@ -139,7 +141,7 @@ namespace WebArtWork.Hotel
 		static string PlanWith(Parts part)
 		{
 			foreach (var plan in SoftwareLibrary.Hotel.Plans)
-				if (plan.Has(part)) return plan.Name;
+				if (plan.Has((int)part)) return plan.Name;
 			return "";
 		}
 
@@ -737,8 +739,8 @@ namespace WebArtWork.Hotel
 				_kit.Raw(card, plan.Name, 26, 24, 320, 48, 34, UiKit.Colours.Ink, TextAnchor.MiddleLeft, true, false);
 				_kit.Raw(card, plan.MonthFee == 0 ? Say.It("Costs nothing") : Say.It("{0} a month", UiKit.Money(plan.MonthFee)), 26, 74, 320, 42, 25, UiKit.Colours.Brand, TextAnchor.MiddleLeft, true, false);
 				_kit.Text(card, plan.Adds, 26, 130, 320, 130, 21, UiKit.Colours.Ink, TextAnchor.UpperLeft);
-				_kit.Raw(card, plan.Rooms > 99 ? Say.It("Any number of rooms and people") : Say.It("Up to {0} rooms and {1} people in the team", plan.Rooms, plan.People), 26, 270, 320, 64, 20, UiKit.Colours.Muted, TextAnchor.UpperLeft);
-				_kit.Text(card, plan.Has(Parts.Analytics) ? "Prices follow the demand of every day." : plan.Has(Parts.Channels) ? "Platforms bring many guests and keep 15% of the price." : "Guests find you by phone, in the street and on your site.", 26, 346, 320, 96, 20, UiKit.Colours.Muted, TextAnchor.UpperLeft);
+				_kit.Raw(card, plan.Size > 99 ? Say.It("Any number of rooms and people") : Say.It("Up to {0} rooms and {1} people in the team", plan.Size, plan.People), 26, 270, 320, 64, 20, UiKit.Colours.Muted, TextAnchor.UpperLeft);
+				_kit.Text(card, plan.Has((int)Parts.Analytics) ? "Prices follow the demand of every day." : plan.Has((int)Parts.Channels) ? "Platforms bring many guests and keep 15% of the price." : "Guests find you by phone, in the street and on your site.", 26, 346, 320, 96, 20, UiKit.Colours.Muted, TextAnchor.UpperLeft);
 				var why = h.WhyNotChoosePlan(id);
 				var button = _kit.Button(card, "", 26, 470, 318, 64, UiKit.Look.Primary, () => Game.Do(hotel => hotel.ChoosePlan(id)), 23);
 				UiKit.SetState(button, why == null, UiKit.Look.Primary, why ?? (h.State.ProgramPlan == id ? "Keep this plan" : "Choose"));

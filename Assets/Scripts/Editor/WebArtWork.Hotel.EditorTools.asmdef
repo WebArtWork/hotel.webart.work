@@ -2,6 +2,8 @@
 	"name": "WebArtWork.Hotel.EditorTools",
 	"rootNamespace": "WebArtWork.Hotel.EditorTools",
 	"references": [
+		"ITKamianets.Engine.Team",
+		"ITKamianets.Engine.Software",
 		"WebArtWork.Hotel",
 		"ITKamianets.Engine.Graybox",
 		"ITKamianets.Engine.Graybox.Editor",

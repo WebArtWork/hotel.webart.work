@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ITKamianets.Engine.Business;
 using ITKamianets.Engine.Service;
+using ITKamianets.Engine.Team;
 
 namespace WebArtWork.Hotel
 {
@@ -80,21 +81,6 @@ namespace WebArtWork.Hotel
 		public bool ShouldSerializeBadNights() => BadNights != 0;
 		public bool ShouldSerializeServices() => Services != 0;
 		public bool ShouldSerializeStaffId() => StaffId != null;
-	}
-
-	public sealed class Employee
-	{
-		public string Id;
-		public string Name;
-		public string RoleId;
-		/// <summary>0.8 to 1.25.</summary>
-		public double Skill;
-		/// <summary>For one shift of eight hours.</summary>
-		public int Wage;
-		public int Look;
-		public long HiredDay;
-		/// <summary>The shifts of the week, see <see cref="WeekPlan"/>.</summary>
-		public int Week;
 	}
 
 	/// <summary>What one day earned and cost.</summary>

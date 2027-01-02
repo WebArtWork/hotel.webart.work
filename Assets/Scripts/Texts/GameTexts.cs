@@ -3,6 +3,7 @@ using System.Globalization;
 using ITKamianets.Engine.Language;
 using ITKamianets.Engine.SimUi;
 using UnityEngine;
+using ITKamianets.Engine.Software;
 
 namespace WebArtWork.Hotel
 {
@@ -10,7 +11,7 @@ namespace WebArtWork.Hotel
 	public static class GameTexts
 	{
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		public static void Begin() => Say.Begin(GameInfo.Id, Ukrainian.Texts, SimUiTexts.Ukrainian);
+		public static void Begin() => Say.Begin(GameInfo.Id, Ukrainian.Texts, SoftwareTexts.Ukrainian, SimUiTexts.Ukrainian);
 
 		public static string Stars(double rating) => rating.ToString("0.0", Say.Language == Language.Ukrainian ? CultureInfo.GetCultureInfo("uk-UA") : CultureInfo.InvariantCulture);
 
